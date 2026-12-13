@@ -501,6 +501,10 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
 .bar{margin:10px 0}
 .bar p{display:flex;justify-content:space-between;margin:0 0 4px;font-size:15px}
 .bar p span{white-space:nowrap;font-weight:700}
+.bar-lbl{font-weight:inherit}
+.bar p em{font-style:normal;font-weight:400;color:var(--muted,#6b7280)}
+.st-ok{display:flex;align-items:center;gap:8px;margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#e7f8ee;color:#137a3e;font-weight:700;font-size:15px}
+.st-ok svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .bar-ket{display:block;margin-top:4px;font-size:12.5px;color:var(--muted,#6b7280)}
 .bar div{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),#ff6b6b)}
@@ -678,11 +682,11 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
       if (!isFinite(lat) || !isFinite(lng) || !kal) return null;
       const x = kal.a * lng + kal.b * lat + kal.c, y = kal.d * lng + kal.e * lat + kal.f;
       if (x < vb[0] || x > vb[0] + vb[2] || y < vb[1] || y > vb[1] + vb[3]) return null;
-      const ket = [o.LuasLahan ? 'Luas lahan ' + Number(o.LuasLahan).toLocaleString('id-ID') + ' m²' : '', o.LuasBangunan ? 'luas bangunan ' + Number(o.LuasBangunan).toLocaleString('id-ID') + ' m²' : ''].filter(Boolean).join(', ');
+      const m2 = v => v === '' || v === null || v === undefined || isNaN(Number(v)) ? (v ? String(v) : '') : Number(v).toLocaleString('id-ID') + ' m²';
       return { id: 'MON-' + String(o.ID || '').replace(/[^\w-]/g, ''), kategori: 'gerai', jenis_id: 'gerai', peta: pk, x, y, lat, lng,
                nama: o.NamaKKMP || 'Gerai KKMP', kecamatan: kk ? KEC[kk].n : o.Kecamatan, kelurahan: o.Kelurahan || '', alamat: o.AlamatGedung || '',
                status: o.TahapPekerjaan || '', progres: o.ProgresFisik === '' || o.ProgresFisik === undefined ? null : Number(o.ProgresFisik),
-               foto_url: o.FotoURL || '', keterangan: ket ? ket + '.' : '', luas: '' };
+               foto_url: o.FotoURL || '', keterangan: '', luas: '', luas_lahan: m2(o.LuasLahan), luas_bangunan: m2(o.LuasBangunan) };
     }).filter(Boolean);
   }
   // gabungkan data Admin Peta + Monitoring, lalu gambar ulang
@@ -720,11 +724,15 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
     const t = DATA && DATA.titik.find(x => x.id === id); if (!t) return;
     const j = DATA.jenis.find(x => x.id === t.jenis_id) || {};
     const luas = t.luas !== '' && t.luas !== null && t.luas !== undefined ? (isNaN(Number(t.luas)) ? String(t.luas) : Number(t.luas).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' m²') : '';
-    const baris = (t.kategori === 'gerai' ? [['Kecamatan', t.kecamatan], ['Kelurahan', t.kelurahan], ['Alamat', t.alamat], ['Status', t.status]]
+    // gerai: status & progres digabung jadi satu penanda (tidak diulang dua kali)
+    const adaProg = t.progres !== null && t.progres !== undefined && t.progres !== '' && isFinite(t.progres);
+    const selesai = t.kategori === 'gerai' && ((adaProg && t.progres >= 100) || /^selesai/i.test(String(t.status || '').trim()));
+    const baris = (t.kategori === 'gerai' ? [['Kecamatan', t.kecamatan], ['Kelurahan', t.kelurahan], ['Alamat', t.alamat], ['Luas lahan', t.luas_lahan], ['Luas bangunan', t.luas_bangunan], ['Status', !selesai && !adaProg ? t.status : '']]
       : t.kategori === 'lahan' ? [['Kecamatan', t.kecamatan], ['Kelurahan', t.kelurahan], ['Luas lahan', luas], ['Status usulan', t.status], ['Kepemilikan', t.kepemilikan]]
       : [['Kecamatan', t.kecamatan], ['Kelurahan', t.kelurahan], ['Status', t.status], ['Luas', luas]]).filter(r => r[1]);
-    const prog = t.kategori === 'gerai' && t.progres !== null && t.progres !== undefined && isFinite(t.progres)
-      ? `<div class="bar"><p>Progres pembangunan<span>${Math.round(t.progres)}%</span></p><div><i style="width:${Math.max(0, Math.min(100, t.progres))}%"></i></div></div>` : '';
+    const prog = t.kategori !== 'gerai' ? ''
+      : selesai ? `<p class="st-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Pembangunan selesai${adaProg ? ' · ' + Math.round(Math.min(100, t.progres)) + '%' : ''}</p>`
+      : adaProg ? `<div class="bar"><p><b class="bar-lbl">Pembangunan${t.status ? ` <em>· ${esc(t.status)}</em>` : ''}</b><span>${Math.round(t.progres)}%</span></p><div><i style="width:${Math.max(0, Math.min(100, t.progres))}%"></i></div></div>` : '';
     const foto = /^https:\/\//.test(t.foto_url || '') ? `<img class="foto" src="${esc(t.foto_url)}" alt="Foto ${esc(t.nama)}" loading="lazy">` : '';
     $('tT').textContent = t.nama;
     $('tB').innerHTML = `<span class="jn">${j.ikon ? `<img src="${esc(j.ikon)}" alt="">` : ''}${esc(j.nama || '')}</span>${foto}` +
