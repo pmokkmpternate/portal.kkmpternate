@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Portal KKMP Kota Ternate</title>
+<link rel="icon" type="image/webp" href="assets/logo-kkmp.webp">
+<link rel="apple-touch-icon" href="assets/logo-kkmp.webp">
 <meta name="claude:search" content="Portal peta interaktif Koperasi Kelurahan Merah Putih Kota Ternate. Pengunjung menyorot dan mengklik wilayah kecamatan di peta vektor pulau untuk melihat ringkasan status KKMP, lalu membuka aplikasi terkait dari dok ikon di bawah. Tampilan laut biru cerah dengan kartu pejabat di kiri-kanan, kapal dan pesawat beranimasi, serta mode malam. Mirip portal peta kabupaten bergaya ilustrasi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,16 +32,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 <style>
 .top{position:relative;z-index:20;display:flex;align-items:center;gap:16px;padding:18px max(3vw,16px)}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;margin-inline-end:auto}
-.brand img{height:54px;width:auto;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.2))}
+.brand img{height:44px;width:auto;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.2))}
 .brand span{display:flex;flex-direction:column}
-.brand b{font:italic 700 42px/.92 Poppins,sans-serif;letter-spacing:-1.5px;color:light-dark(#4a4f55,#eef3f8);text-shadow:0 2px 0 light-dark(#ffffff,rgba(0,0,0,.35)),0 4px 10px rgba(0,0,0,.18)}
-.brand small{font:italic 600 16px/1.1 Poppins,sans-serif;color:light-dark(#3a3f45,#d6e0ea);text-shadow:0 0 3px light-dark(#ffffff,transparent),0 0 1px light-dark(#ffffff,transparent);margin-left:4px}
+.brand b{font:italic 700 33px/.92 Poppins,sans-serif;letter-spacing:-1.5px;color:light-dark(#4a4f55,#eef3f8);text-shadow:0 2px 0 light-dark(#ffffff,rgba(0,0,0,.35)),0 4px 10px rgba(0,0,0,.18)}
+.brand small{font:italic 600 13px/1.1 Poppins,sans-serif;color:light-dark(#3a3f45,#d6e0ea);text-shadow:0 0 3px light-dark(#ffffff,transparent),0 0 1px light-dark(#ffffff,transparent);margin-left:4px}
 .nav{display:flex;gap:22px;font:500 15px Poppins,sans-serif}
 .nav a{text-decoration:none;opacity:.85}.nav a:hover{opacity:1}
 .cta{display:inline-flex;align-items:center;min-height:46px;padding:0 26px;border-radius:14px;background:linear-gradient(180deg,var(--blue2),var(--blue));color:#fff;text-decoration:none;font:600 15px Poppins,sans-serif;box-shadow:0 6px 16px rgba(11,79,179,.35)}
 .burger{width:48px;height:48px;border-radius:50%;border:0;background:var(--card);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.12)}
 .burger svg{width:22px;height:22px}
-@media(max-width:760px){.nav{display:none}.cta{padding:0 16px;font-size:14px}.brand b{font-size:30px}.brand small{font-size:13px}.brand img{height:42px}.brand{gap:8px}}
+@media(max-width:760px){.nav{display:none}.cta{padding:0 16px;font-size:14px}.brand b{font-size:27px}.brand small{font-size:11.5px}.brand img{height:38px}.brand{gap:8px}}
 @media(max-width:420px){.cta{display:none}}
 </style>
 <header class="top">
@@ -70,8 +72,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 </style>
 
 <style>
-.stage{position:relative;display:grid;grid-template-columns:minmax(170px,250px) minmax(0,1fr) minmax(170px,250px);align-items:center;gap:12px;padding:0 max(2vw,12px)}
-.side{display:flex;flex-direction:column;gap:18px;align-items:stretch}
+.stage{position:relative;display:grid;grid-template-columns:minmax(170px,250px) minmax(0,1fr) minmax(170px,250px);align-items:start;gap:12px;padding:0 max(2vw,12px)}
+.side{display:flex;flex-direction:column;gap:18px;align-items:stretch;position:sticky;top:max(96px,calc(50vh - 60px))}
+.side:last-child{top:max(24px,calc(50vh - 360px))}
+/* peta dibuat lebih besar dari layar (digulir), panel kiri-kanan & menu bawah tetap terlihat */
 .lead{text-align:center;position:relative;z-index:5;margin:0}
 .lead .ph{width:min(180px,100%);aspect-ratio:1;margin:0 auto -26px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff,#e9f3ff);border:5px solid #fff;box-shadow:0 10px 30px rgba(0,40,90,.25);overflow:hidden;display:grid;place-items:end center}
 .lead .ph svg{width:82%}
@@ -81,7 +85,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sum div{display:flex;flex-direction:column;align-items:center}
 .sum b{font:700 22px/1.1 Poppins,sans-serif}
 .sum small{font-size:13px;color:var(--soft);text-align:center}
-.mapwrap{position:relative;height:clamp(520px,calc(100vh - 190px),860px);aspect-ratio:118/174;margin:0 auto;max-width:100%}
+.mapwrap{position:relative;height:clamp(620px,calc(130vh - 110px),1600px);aspect-ratio:118/174;margin:0 auto;max-width:100%}
 .peta{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .ombak .o2{fill:none;stroke:var(--shallow);stroke-width:9;opacity:.35;stroke-linejoin:round}
 .ombak .o1{fill:none;stroke:var(--shallow);stroke-width:4;opacity:.65;stroke-linejoin:round}
@@ -91,9 +95,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .laut-dangkal .ld2{fill:var(--shallow);opacity:.4}
 .ombak-garis{pointer-events:none}
 .og{fill:none;stroke:light-dark(#ffffff,rgba(190,235,255,.55));stroke-linecap:round;stroke-linejoin:round;transform-box:fill-box;transform-origin:center}
-.og1{stroke-width:.7;stroke-dasharray:60 16 14 16;opacity:.95;animation:maju 11s ease-in-out infinite alternate}
-.og2{stroke-width:.6;stroke-dasharray:40 24 10 24;opacity:.75;animation:maju 13s ease-in-out infinite alternate -4s}
-.og3{stroke-width:.5;stroke-dasharray:24 36 8 32;opacity:.55;animation:maju 15s ease-in-out infinite alternate -8s}
+/* ombak: garis mengalir di sepanjang pantai sambil bergerak menjauh lalu memudar; makin jauh dari pantai makin transparan */
+.og1{stroke-width:.7;stroke-dasharray:60 16 14 16;opacity:.95;--dp:-212;animation:ombakAlir 7s linear infinite,ombakGerak 3.6s ease-out infinite}
+.og2{stroke-width:.6;stroke-dasharray:40 24 10 24;opacity:.55;--dp:-196;animation:ombakAlir 9s linear infinite reverse,ombakGerak 4.2s ease-out infinite -1.4s}
+.og3{stroke-width:.5;stroke-dasharray:24 36 8 32;opacity:.28;--dp:-200;animation:ombakAlir 11s linear infinite,ombakGerak 4.8s ease-out infinite -2.8s}
+@keyframes ombakAlir{to{stroke-dashoffset:var(--dp)}}
+@keyframes ombakGerak{0%{transform:scale(.978);stroke-opacity:0}22%{stroke-opacity:1}70%{stroke-opacity:.75}100%{transform:scale(1.032);stroke-opacity:0}}
 @keyframes maju{from{transform:scale(.985);stroke-opacity:.45}to{transform:scale(1.018);stroke-opacity:1}}
 .inset img{filter:drop-shadow(0 0 3px var(--shallow)) drop-shadow(0 0 9px var(--shallow))}
 .pulau-img{pointer-events:none;transition:filter .4s}
@@ -297,8 +304,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .inset-cap{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:24px}
 /* ikon titik lokasi (diisi dari Admin Peta) */
 .tlayer{position:absolute;inset:0;pointer-events:none;z-index:3}
-.mk{position:absolute;width:max(22px,calc(var(--w,34px) * var(--sk,1)));transform:translate(-50%,-100%);transform-origin:50% 100%;border:0;background:none;padding:0;pointer-events:auto;cursor:pointer;transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .25s;transition-delay:var(--dl,0s)}
-.ipeta .mk{width:max(14px,calc(var(--w,34px) * .55 * var(--sk,1)))}
+.mk{position:absolute;width:max(8px,calc(var(--w,34px) * var(--sk,1)));transform:translate(-50%,-100%);transform-origin:50% 100%;border:0;background:none;padding:0;pointer-events:auto;cursor:pointer;transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .25s;transition-delay:var(--dl,0s)}
+.ipeta .mk{width:max(6px,calc(var(--w,34px) * .55 * var(--sk,1)))}
 .mk.sembunyi{opacity:0;pointer-events:none;transform:translate(-50%,-100%) scale(.2);transition-delay:0s}
 .mk img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
 .mk:hover,.mk:focus-visible,.mk.on{transform:translate(-50%,-100%) translateY(-3px) scale(1.6);z-index:6;transition-delay:0s}
