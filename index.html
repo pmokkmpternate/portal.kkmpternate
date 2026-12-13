@@ -490,7 +490,7 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
 <script src="peta-config.js"></script>
 <script>
 {
-  // DATA CONTOH: ganti dengan data dari API Monitoring KKMP.
+  // Angka awal (cadangan). Saat halaman dibuka, angka diganti otomatis dari API Monitoring KKMP (kkmpternate.vercel.app).
   const KEC = {
     'pulau-ternate':  {n:'Pulau Ternate', sh:'P. Ternate',   kel:13, bh:13, sp:7,  op:5, rat:9, gr:5, lh:7, s:'l'},
     'ternate-barat':  {n:'Ternate Barat', sh:'Barat',   kel:6,  bh:6,  sp:3,  op:2, rat:4, gr:2, lh:3, s:'l'},
@@ -594,8 +594,51 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
       Object.assign(KEC[k], { kel: +r.kelurahan || KEC[k].kel, kkmp: +r.kkmp || 0, bh: +r.bh || 0, rat: +r.rat || 0, gr: +r.gerai || 0, lh: +r.lahan || 0 }); });
     $('sKel').textContent = Object.values(KEC).reduce((t, k) => t + k.kel, 0);
   }
+  // ===== DATA DARI API MONITORING KKMP (situs kkmpternate.vercel.app) =====
+  // Rekap per kecamatan + titik gerai diambil dari endpoint publik "publikDashboard".
+  const MON_URL = String(PC.MONITOR_URL || 'https://script.google.com/macros/s/AKfycbxg02qYzw7G3uN7Z2_NYU1_wcI7D68P_Gx8bfRjPzo8JWAvwvZlAXFxhmsYKBUeteT0fQ/exec');
+  const KUNCI_MON = 'kkmp_peta_monitor';
+  const KAL_AWAL = { 'ternate-hiri': {"a": 899.4605397624317, "b": -34.72363875854353, "c": -113296.3700049474, "d": -32.16527177655463, "e": -996.1671699183403, "f": 5458.403963416587} };
+  let MON = null, ADM = null;
+  const kecMon = nama => { const n = String(nama || '').trim().toLowerCase().replace(/^pulau moti$/, 'moti'); return kunciKec(n === 'moti' ? 'Moti' : nama); };
+  const petaKec = k => k === 'moti' ? 'moti' : k === 'batang-dua' ? 'batang-dua' : 'ternate-hiri';
+  function terapkanMon(m) {
+    const H = {}; Object.keys(KEC).forEach(k => { H[k] = { kel: new Set(), kkmp: 0, bh: 0, rat: 0, gr: 0, lh: 0 }; });
+    (m.koperasi || []).forEach(o => { const h = H[kecMon(o.Kecamatan)]; if (!h) return;
+      h.kkmp++; if (o.Kelurahan) h.kel.add(String(o.Kelurahan).trim().toLowerCase()); if (o.BerbadanHukum === 'Ya') h.bh++; if (o.StatusRAT === 'Sudah') h.rat++; });
+    (m.gerai || []).forEach(o => { const h = H[kecMon(o.Kecamatan)]; if (h) h.gr++; });
+    ((m.lahan && m.lahan.daftar) || []).forEach(o => { const h = H[kecMon(o.Kecamatan)]; if (h) h.lh++; });
+    Object.keys(H).forEach(k => { const h = H[k]; Object.assign(KEC[k], { kel: Math.max(h.kel.size, h.kkmp), kkmp: h.kkmp, op: h.kkmp, bh: h.bh, rat: h.rat, gr: h.gr, lh: h.lh }); });
+    $('sKel').textContent = Object.values(KEC).reduce((t, k) => t + k.kel, 0);
+    $('sOp').textContent = Object.values(KEC).reduce((t, k) => t + k.kkmp, 0);
+  }
+  // gerai dari monitoring → titik peta (koordinat dihitung dengan kalibrasi peta)
+  function geraiMon(m, kalAdm) {
+    return (m.gerai || []).map(o => {
+      const lat = parseFloat(o.Latitude), lng = parseFloat(o.Longitude), kk = kecMon(o.Kecamatan), pk = petaKec(kk);
+      const kal = (kalAdm && kalAdm[pk]) || KAL_AWAL[pk], vb = VBM[pk];
+      if (!isFinite(lat) || !isFinite(lng) || !kal) return null;
+      const x = kal.a * lng + kal.b * lat + kal.c, y = kal.d * lng + kal.e * lat + kal.f;
+      if (x < vb[0] || x > vb[0] + vb[2] || y < vb[1] || y > vb[1] + vb[3]) return null;
+      const ket = [o.LuasLahan ? 'Luas lahan ' + Number(o.LuasLahan).toLocaleString('id-ID') + ' m²' : '', o.LuasBangunan ? 'luas bangunan ' + Number(o.LuasBangunan).toLocaleString('id-ID') + ' m²' : ''].filter(Boolean).join(', ');
+      return { id: 'MON-' + String(o.ID || '').replace(/[^\w-]/g, ''), kategori: 'gerai', jenis_id: 'gerai', peta: pk, x, y, lat, lng,
+               nama: o.NamaKKMP || 'Gerai KKMP', kecamatan: kk ? KEC[kk].n : o.Kecamatan, kelurahan: o.Kelurahan || '', alamat: o.AlamatGedung || '',
+               status: o.TahapPekerjaan || '', progres: o.ProgresFisik === '' || o.ProgresFisik === undefined ? null : Number(o.ProgresFisik),
+               foto_url: o.FotoURL || '', keterangan: ket ? ket + '.' : '', luas: '' };
+    }).filter(Boolean);
+  }
+  // gabungkan data Admin Peta + Monitoring, lalu gambar ulang
+  function gabung() {
+    const d = ADM || { jenis: [], titik: [], rekap: null };
+    let titik;
+    // dari Admin Peta hanya Rencana Lahan; gerai dari Monitoring (bila Monitoring gagal, gerai lama dari admin dipakai sementara)
+    titik = d.titik.filter(t => t.kategori === 'lahan' || (!MON && t.kategori === 'gerai'));
+    if (MON) titik = titik.concat(d.jenis.some(j => j.id === 'gerai') ? geraiMon(MON, d.kalibrasi) : []);
+    renderTitik(Object.assign({}, d, { titik }));
+    if (MON) terapkanMon(MON); else terapkanRekap(d.rekap);
+  }
   function renderTitik(d) {
-    DATA = d; if (d.menu) renderDock(d.menu); terapkanRekap(d.rekap); const J = {}; d.jenis.forEach(j => { J[j.id] = j; });
+    DATA = d; if (d.menu) renderDock(d.menu); const J = {}; d.jenis.forEach(j => { J[j.id] = j; });
     document.querySelectorAll('.tlayer').forEach(L => {
       const pk = L.dataset.peta, vb = VBM[pk];
       L.innerHTML = d.titik.filter(t => t.peta === pk && J[t.jenis_id]).map(t => {
@@ -637,14 +680,28 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
   $('tX').onclick = $('tC').onclick = () => dlgT.close();
   dlgT.addEventListener('click', e => { if (e.target === dlgT) dlgT.close(); });
   (async () => {
-    try { const c = JSON.parse(localStorage.getItem(KUNCI) || 'null'); if (c && c.titik) renderTitik(c); } catch (e) {}   // tampil instan dari simpanan
-    if (!PC.GAS_URL || /GANTI|XXXX/.test(PC.GAS_URL)) { console.info('Ikon peta: isi GAS_URL di peta-config.js.'); return; }
-    try {
-      const r = await (await fetch(PC.GAS_URL + '?action=peta.data')).json();
-      if (!r.success) throw new Error(r.message);
-      renderTitik(r.data);
-      try { localStorage.setItem(KUNCI, JSON.stringify(r.data)); } catch (e) {}
-    } catch (err) { console.warn('Ikon peta gagal dimuat:', err.message); }
+    try { const c = JSON.parse(localStorage.getItem(KUNCI) || 'null'); if (c && c.titik) ADM = c; } catch (e) {}   // tampil instan dari simpanan
+    try { const c = JSON.parse(localStorage.getItem(KUNCI_MON) || 'null'); if (c && c.koperasi) MON = c; } catch (e) {}
+    if (ADM || MON) gabung();
+    const muatAdmin = async () => {
+      if (!PC.GAS_URL || /GANTI|XXXX/.test(PC.GAS_URL)) { console.info('Ikon peta: isi GAS_URL di peta-config.js.'); return; }
+      try {
+        const r = await (await fetch(PC.GAS_URL + '?action=peta.data')).json();
+        if (!r.success) throw new Error(r.message);
+        ADM = r.data; gabung();
+        try { localStorage.setItem(KUNCI, JSON.stringify(r.data)); } catch (e) {}
+      } catch (err) { console.warn('Ikon peta gagal dimuat:', err.message); }
+    };
+    const muatMonitor = async () => {
+      try {
+        const r = await (await fetch(MON_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'publikDashboard', args: [] }) })).json();
+        if (!r.ok || !r.data) throw new Error(r.pesan || r.message || 'respon tidak valid');
+        const m = { koperasi: r.data.koperasi || [], gerai: r.data.gerai || [], lahan: { daftar: (r.data.lahan && r.data.lahan.daftar) || [] } };
+        MON = m; gabung();
+        try { localStorage.setItem(KUNCI_MON, JSON.stringify(m)); } catch (e) {}
+      } catch (err) { console.warn('Data Monitoring KKMP gagal dimuat:', err.message); }
+    };
+    await Promise.all([muatAdmin(), muatMonitor()]);
   })();
   $('dX').onclick = $('dC').onclick = () => dlg.close();
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
