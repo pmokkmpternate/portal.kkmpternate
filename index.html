@@ -204,6 +204,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .kartu .kk-hint{margin-top:8px;font-size:12px;line-height:1.4;color:var(--blue2);font-weight:600}
 .kk-link{display:none;margin-top:10px;min-height:38px;align-items:center;justify-content:center;border-radius:11px;background:linear-gradient(180deg,var(--blue2),var(--blue));color:#fff;text-decoration:none;font:600 13.5px Poppins,sans-serif}
 .kartu.semat .kk-link{display:flex}
+.kk-tutup{display:none!important}.kartu.semat .kk-tutup{display:block!important;margin-top:2px;font-size:11.5px;color:var(--soft)}
 /* kartu keterangan saat kursor diarahkan */
 .kartu{position:fixed;z-index:60;width:min(280px,86vw);background:var(--card);color:var(--ink);border-radius:16px;box-shadow:0 14px 36px rgba(0,30,70,.28);overflow:hidden;pointer-events:none;transform-origin:50% 100%;animation:kartu .28s cubic-bezier(.34,1.56,.64,1)}
 .kartu[hidden]{display:none}
@@ -624,8 +625,8 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
     ((m.lahan && m.lahan.daftar) || []).forEach(o => { const h = H[kecMon(o.Kecamatan)]; if (h) h.lh++; });
     Object.keys(H).forEach(k => { const h = H[k]; Object.assign(KEC[k], { kel: Math.max(h.kel.size, h.kkmp), kkmp: h.kkmp, op: h.kkmp, bh: h.bh, rat: h.rat, gr: h.gr, lh: h.lh }); });
     $('sKel').textContent = Object.values(KEC).reduce((t, k) => t + k.kel, 0);
-    // Gerai aktif = gerai di Monitoring KKMP yang tahap pekerjaannya Selesai (atau progres fisik 100%)
-    $('sOp').textContent = (m.gerai || []).filter(o => /selesai|beroperasi|aktif/i.test(o.TahapPekerjaan || '') || Number(o.ProgresFisik) >= 100).length;
+    // Gerai aktif = angka "Gerai Aktif" (sudah mulai beroperasi) yang sama dengan beranda kkmpternate.vercel.app
+    $('sOp').textContent = m.geraiAktif === null || m.geraiAktif === undefined ? '–' : m.geraiAktif;
   }
   // gerai dari monitoring → titik peta (koordinat dihitung dengan kalibrasi peta)
   function geraiMon(m, kalAdm) {
@@ -709,9 +710,12 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
     };
     const muatMonitor = async () => {
       try {
-        const r = await (await fetch(MON_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'publikDashboard', args: [] }) })).json();
+        const panggil = fn => fetch(MON_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args: [] }) }).then(x => x.json());
+        const [r, awal] = await Promise.all([panggil('publikDashboard'), panggil('publikMuatAwal').catch(() => null)]);
         if (!r.ok || !r.data) throw new Error(r.pesan || r.message || 'respon tidak valid');
-        const m = { koperasi: r.data.koperasi || [], gerai: r.data.gerai || [], lahan: { daftar: (r.data.lahan && r.data.lahan.daftar) || [] } };
+        const st = awal && awal.ok && awal.data && awal.data.statistik;
+        const m = { koperasi: r.data.koperasi || [], gerai: r.data.gerai || [], lahan: { daftar: (r.data.lahan && r.data.lahan.daftar) || [] },
+                    geraiAktif: st && isFinite(st.geraiAktif) ? Number(st.geraiAktif) : null };
         MON = m; gabung();
         try { localStorage.setItem(KUNCI_MON, JSON.stringify(m)); } catch (e) {}
       } catch (err) { console.warn('Data Monitoring KKMP gagal dimuat:', err.message); }
@@ -757,6 +761,10 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
   function posKartu() {
     if (!kartuEl) return;
     const r = kartuEl.getBoundingClientRect(), w = kartu.offsetWidth, h = kartu.offsetHeight, m = 10;
+    if (tersemat && kartu.classList.contains('kec')) {          // kartu kecamatan yang dibuka: jangan menutupi ikon gerai & lahan di pulau
+      const x = innerWidth >= 1000 ? 20 : (innerWidth - w) / 2, y = innerWidth >= 1000 ? Math.max(m, Math.min(96, innerHeight - h - m)) : innerHeight - h - 12;
+      kartu.style.left = x + 'px'; kartu.style.top = Math.max(m, y) + 'px'; return;
+    }
     let x = r.left + r.width / 2 - w / 2, y = r.top - h - 12;
     if (y < m) y = r.bottom + 12;
     x = Math.max(m, Math.min(innerWidth - w - m, x)); y = Math.max(m, Math.min(innerHeight - h - m, y));
@@ -770,8 +778,10 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
     if (d.tanpaKartu) { kartu.hidden = true; return; }                       // kapal, speedboat, pesawat: hanya efek membesar, tanpa kartu
     const src = d.tanpaGambar ? '' : (d.foto || d.gambar || gambarDari(el));
     kartu.classList.toggle('tanpa-img', !src); kartu.classList.toggle('foto', !!d.foto); if (src) { $('kImg').src = src; $('kImg').style.objectPosition = d.posFoto || ''; }
-    $('kJ').textContent = d.j; $('kT').textContent = d.t || ''; $('kT').hidden = !d.t;
-    const km = $('kM'), mo = d.monitor && Object.assign({}, d.monitor, (DATA && DATA.armada && DATA.armada[d.monitor.kunci]) ? Object.assign({ contoh: false }, DATA.armada[d.monitor.kunci]) : {});
+    const arm = d.monitor && DATA && DATA.armada && DATA.armada[d.monitor.kunci];       // angka armada dari Admin Peta (menu Armada)
+    $('kJ').textContent = (arm && arm.nama) || d.j; $('kT').textContent = d.t || ''; $('kT').hidden = !d.t;
+    const km = $('kM'), mo = d.monitor && Object.assign({}, d.monitor, arm ? Object.assign({ contoh: false }, arm) : {});
+    const ket = arm ? arm.keterangan : d.ket;
     km.hidden = !mo; kartu.classList.toggle('mon', !!mo);
     if (mo) {
       const tot = mo.sudah + mo.proses + mo.belum, pct = tot ? mo.sudah / tot * 100 : 0;
@@ -780,7 +790,7 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
       km.innerHTML = `<div class="km-big"><b>${f(pct)}<em>%</em></b><small>capaian mobilisasi · <strong>${f(mo.sudah)} dari ${f(tot)} unit</strong></small></div>
         <div class="km-bar" role="img" aria-label="Sudah ${mo.sudah}, proses ${mo.proses}, belum ${mo.belum} unit"><i class="s" style="width:${w(mo.sudah)}"></i><i class="p" style="width:${w(mo.proses)}"></i></div>
         <div class="km-st"><span class="s"><i></i><b>${f(mo.sudah)}</b>Sudah</span><span class="p"><i></i><b>${f(mo.proses)}</b>Proses</span><span class="x"><i></i><b>${f(mo.belum)}</b>Belum</span></div>`
-        + ((mo.wilayah || d.ket || mo.contoh) ? `<div class="km-ket">${[mo.wilayah ? esc(mo.wilayah) : '', d.ket ? esc(d.ket) : '', mo.contoh ? 'data contoh' : ''].filter(Boolean).join(' · ').replace(/^./, c => c.toUpperCase())}</div>` : '');
+        + ((mo.wilayah || ket || mo.contoh) ? `<div class="km-ket">${[mo.wilayah ? esc(mo.wilayah) : '', ket ? esc(ket) : '', mo.contoh ? 'data contoh' : ''].filter(Boolean).join(' · ').replace(/^./, c => c.toUpperCase())}</div>` : '');
     }
     kartu.classList.toggle('kec', !!d.kec);
     if (d.kec) {
@@ -789,7 +799,7 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
       km.innerHTML = `<div class="kk-top"><span><b>${K.kel}</b>Kelurahan</span><span><b>${K.kkmp !== undefined ? K.kkmp : K.kel}</b>KKMP terbentuk</span></div>`
         + bar('Berbadan hukum', K.bh) + bar('Perkembangan RAT', K.rat) + bar('Pembangunan Gerai', K.gr) + bar('Lahan Usulan Gerai', K.lh)
         + `<p class="kk-hint">${kecAktif === d.kec ? (n ? n + ' ikon gerai & lahan ditampilkan di peta.' : 'Belum ada titik gerai atau lahan di kecamatan ini.') : 'Klik pin untuk menampilkan ' + (n ? n + ' ikon' : 'ikon') + ' gerai & lahan.'}</p>`
-        + `<a class="kk-link" href="https://kkmpternate.vercel.app/#${d.kec}">Lihat Data</a>`;
+        + `<p class="kk-tutup">Klik area kosong peta untuk menyembunyikan ikon.</p><a class="kk-link" href="https://kkmpternate.vercel.app/#${d.kec}">Lihat Data</a>`;
     }
     const dl = $('kD'); dl.hidden = !d.rincian;
     dl.innerHTML = d.rincian ? d.rincian.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('') : '';
@@ -810,7 +820,8 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
     let s = d.s;
     if (!s && d.monitor) { const mo = Object.assign({}, d.monitor, (DATA && DATA.armada && DATA.armada[d.monitor.kunci]) || {}), tot = mo.sudah + mo.proses + mo.belum;
       s = `${(tot ? mo.sudah / tot * 100 : 0).toLocaleString('id-ID', { maximumFractionDigits: 1 })}% termobilisasi · ${mo.sudah} dari ${tot} unit`; }
-    $('kTipJ').textContent = d.j; $('kTipS').textContent = s || '';
+    const armT = d.monitor && DATA && DATA.armada && DATA.armada[d.monitor.kunci];
+    $('kTipJ').textContent = (armT && armT.nama) || d.j; $('kTipS').textContent = s || '';
     $('kTipH').textContent = el.matches('.mk,.kecpin') ? 'Klik untuk detail' : 'Klik untuk info lengkap';
     tip.hidden = false; posTip();
   }
@@ -882,7 +893,9 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
   function pilihKec(k) { kecAktif = k; document.querySelector('.stage').classList.toggle('kec-buka', !!k); perbaruiKec(); }
   // klik area kosong peta / tekan Esc = kembali ke tampilan semua kecamatan
   document.querySelector('.stage').addEventListener('click', e => {
-    if (!kecAktif || e.target.closest('.mk,.kecpin,.gunung,.batu,.tolire,.danau-hit,.pelabuhan,.kapal,.speed,.mobil,.bandara,.pesawat')) return; pilihKec(null);
+    if (!kecAktif || e.target.closest('#kartu,.mk,.kecpin,.gunung,.batu,.tolire,.danau-hit,.pelabuhan,.kapal,.speed,.mobil,.bandara,.pesawat')) return;
+    if (tersemat && !kartu.hidden) return;                       // klik pertama: hanya menutup kartu, ikon tetap tampil
+    pilihKec(null);
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && kecAktif && !document.querySelector('dialog[open]')) pilihKec(null); });
   perbaruiKec();
