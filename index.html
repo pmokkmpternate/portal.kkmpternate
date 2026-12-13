@@ -233,6 +233,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .kk-bar p span{font-weight:700;white-space:nowrap}
 .kk-bar div{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
 .kk-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#d61f2c,#ff6b6b)}
+.kk-ket{display:block;margin-top:3px;font-size:11px;color:var(--muted,#6b7280)}
 .kartu .kk-hint{margin-top:8px;font-size:12px;line-height:1.4;color:var(--blue2);font-weight:600}
 .kk-link{display:none;margin-top:10px;min-height:38px;align-items:center;justify-content:center;border-radius:11px;background:linear-gradient(180deg,var(--blue2),var(--blue));color:#fff;text-decoration:none;font:600 13.5px Poppins,sans-serif}
 .kartu.semat .kk-link{display:flex}
@@ -500,6 +501,7 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
 .bar{margin:10px 0}
 .bar p{display:flex;justify-content:space-between;margin:0 0 4px;font-size:15px}
 .bar p span{white-space:nowrap;font-weight:700}
+.bar-ket{display:block;margin-top:4px;font-size:12.5px;color:var(--muted,#6b7280)}
 .bar div{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),#ff6b6b)}
 .note{font-size:13px;color:var(--soft);margin:14px 0 0}
@@ -612,15 +614,18 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
       const n = c.cloneNode(); n.classList.toggle('on', c.dataset.k === k); return n.outerHTML; }).join('');
     return `<svg viewBox="1163 450 104 163"><path class="base" d="${peta.querySelector('#t-base').getAttribute('d')}"/><path class="base" d="${peta.querySelector('#h-base').getAttribute('d')}"/>${cells}</svg>`;
   }
+  // sasaran lahan = kelurahan yang belum punya gerai (Jumlah kelurahan − Pembangunan gerai)
+  const sisaLahan = d => Math.max(0, (d.kel || 0) - (d.gr || 0));
   function openKec(k) {
     const d = KEC[k]; if (!d) return;
     $('dT').textContent = 'Kecamatan ' + d.n;
     $('dKel').textContent = d.kel; $('dKk').textContent = d.kkmp !== undefined ? d.kkmp : d.kel;
     $('lens').innerHTML = silhouette(k);
-    const rows = [['Berbadan hukum', d.bh], ['Perkembangan RAT', d.rat], ['Pembangunan Gerai', d.gr], ['Lahan Usulan Gerai', d.lh]];
+    const sisa = sisaLahan(d);
+    const rows = [['Berbadan hukum', d.bh, d.kel], ['Perkembangan RAT', d.rat, d.kel], ['Pembangunan Gerai', d.gr, d.kel], ['Lahan Usulan Gerai', Math.min(d.lh, sisa), sisa, 'dari ' + sisa + ' kelurahan yang belum punya gerai']];
     $('dBars').innerHTML = rows.map(r => {
-      const p = Math.round(r[1] / d.kel * 100);
-      return `<div class="bar"><p>${esc(r[0])}<span>${r[1]} / ${d.kel} · ${p}%</span></p><div><i style="width:${p}%"></i></div></div>`;
+      const p = r[2] ? Math.round(r[1] / r[2] * 100) : 0;
+      return `<div class="bar"><p>${esc(r[0])}<span>${r[1]} / ${r[2]} · ${p}%</span></p><div><i style="width:${p}%"></i></div>${r[3] ? `<small class="bar-ket">${esc(r[3])}</small>` : ''}</div>`;
     }).join('');
     $('dL').href = 'https://kkmpternate.vercel.app/#' + k;
     dlg.showModal();
@@ -654,9 +659,13 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
     const H = {}; Object.keys(KEC).forEach(k => { H[k] = { kel: new Set(), kkmp: 0, bh: 0, rat: 0, gr: 0, lh: 0 }; });
     (m.koperasi || []).forEach(o => { const h = H[kecMon(o.Kecamatan)]; if (!h) return;
       h.kkmp++; if (o.Kelurahan) h.kel.add(String(o.Kelurahan).trim().toLowerCase()); if (o.BerbadanHukum === 'Ya') h.bh++; if (o.StatusRAT === 'Sudah') h.rat++; });
-    (m.gerai || []).forEach(o => { const h = H[kecMon(o.Kecamatan)]; if (h) h.gr++; });
-    ((m.lahan && m.lahan.daftar) || []).forEach(o => { const h = H[kecMon(o.Kecamatan)]; if (h) h.lh++; });
-    Object.keys(H).forEach(k => { const h = H[k]; Object.assign(KEC[k], { kel: Math.max(h.kel.size, h.kkmp), kkmp: h.kkmp, op: h.kkmp, bh: h.bh, rat: h.rat, gr: h.gr, lh: h.lh }); });
+    // Gerai & lahan dihitung per kelurahan: kelurahan yang sudah punya gerai tidak lagi dihitung sebagai sasaran lahan
+    const nk = v => String(v || '').trim().toLowerCase();
+    Object.keys(H).forEach(k => { H[k].grK = new Set(); H[k].lhK = new Set(); });
+    (m.gerai || []).forEach((o, i) => { const h = H[kecMon(o.Kecamatan)]; if (h) h.grK.add(nk(o.Kelurahan) || '#g' + i); });
+    ((m.lahan && m.lahan.daftar) || []).forEach((o, i) => { const h = H[kecMon(o.Kecamatan)]; if (h) h.lhK.add(nk(o.Kelurahan) || '#l' + i); });
+    Object.keys(H).forEach(k => { const h = H[k], lh = [...h.lhK].filter(x => !h.grK.has(x)).length;
+      Object.assign(KEC[k], { kel: Math.max(h.kel.size, h.kkmp, h.grK.size), kkmp: h.kkmp, op: h.kkmp, bh: h.bh, rat: h.rat, gr: h.grK.size, lh: lh }); });
     $('sKel').textContent = Object.values(KEC).reduce((t, k) => t + k.kel, 0);
     // Gerai aktif = angka "Gerai Aktif" (sudah mulai beroperasi) yang sama dengan beranda kkmpternate.vercel.app
     $('sOp').textContent = m.geraiAktif === null || m.geraiAktif === undefined ? '–' : m.geraiAktif;
@@ -828,10 +837,10 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
     }
     kartu.classList.toggle('kec', !!d.kec);
     if (d.kec) {
-      const K = KEC[d.kec], n = jumlahTitik(d.kec), bar = (l, v) => { const p = K.kel ? Math.round(v / K.kel * 100) : 0; return `<div class="kk-bar"><p>${esc(l)}<span>${v} / ${K.kel} · ${p}%</span></p><div><i style="width:${p}%"></i></div></div>`; };
+      const K = KEC[d.kec], n = jumlahTitik(d.kec), sisa = sisaLahan(K), bar = (l, v, dasar, ket) => { dasar = dasar === undefined ? K.kel : dasar; v = Math.min(v, dasar); const p = dasar ? Math.round(v / dasar * 100) : 0; return `<div class="kk-bar"><p>${esc(l)}<span>${v} / ${dasar} · ${p}%</span></p><div><i style="width:${p}%"></i></div>${ket ? `<small class="kk-ket">${esc(ket)}</small>` : ''}</div>`; };
       km.hidden = false;
       km.innerHTML = `<div class="kk-top"><span><b>${K.kel}</b>Kelurahan</span><span><b>${K.kkmp !== undefined ? K.kkmp : K.kel}</b>KKMP terbentuk</span></div>`
-        + bar('Berbadan hukum', K.bh) + bar('Perkembangan RAT', K.rat) + bar('Pembangunan Gerai', K.gr) + bar('Lahan Usulan Gerai', K.lh)
+        + bar('Berbadan hukum', K.bh) + bar('Perkembangan RAT', K.rat) + bar('Pembangunan Gerai', K.gr) + bar('Lahan Usulan Gerai', K.lh, sisa, 'dari ' + sisa + ' kelurahan yang belum punya gerai')
         + `<p class="kk-hint">${kecAktif === d.kec ? (n ? n + ' ikon gerai & lahan ditampilkan di peta.' : 'Belum ada titik gerai atau lahan di kecamatan ini.') : 'Klik pin untuk menampilkan ' + (n ? n + ' ikon' : 'ikon') + ' gerai & lahan.'}</p>`
         + `<p class="kk-tutup">Klik area kosong peta untuk menyembunyikan ikon.</p><a class="kk-link" href="https://kkmpternate.vercel.app/#${d.kec}">Lihat Data</a>`;
     }
