@@ -665,7 +665,7 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
   function geraiMon(m, kalAdm) {
     return (m.gerai || []).map(o => {
       const lat = parseFloat(o.Latitude), lng = parseFloat(o.Longitude), kk = kecMon(o.Kecamatan), pk = petaKec(kk);
-      const kal = (kalAdm && kalAdm[pk]) || KAL_AWAL[pk], vb = VBM[pk];
+      const kal = (pk === 'batang-dua' && lng < 126.26 && kalAdm && kalAdm['batang-dua:tifure']) || (pk === 'ternate-hiri' && lat > 0.875 && kalAdm && kalAdm['ternate-hiri:hiri']) || (kalAdm && kalAdm[pk]) || KAL_AWAL[pk], vb = VBM[pk];   // Tifure & Hiri: kalibrasi tersendiri
       if (!isFinite(lat) || !isFinite(lng) || !kal) return null;
       const x = kal.a * lng + kal.b * lat + kal.c, y = kal.d * lng + kal.e * lat + kal.f;
       if (x < vb[0] || x > vb[0] + vb[2] || y < vb[1] || y > vb[1] + vb[3]) return null;
