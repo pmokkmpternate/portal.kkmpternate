@@ -101,11 +101,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes pitaLuar{0%,100%{transform:scale(1.012);opacity:.15}45%,55%{transform:scale(.998);opacity:.45}}
 .ombak-garis{pointer-events:none}
 .og{fill:none;stroke:light-dark(#ffffff,rgba(190,235,255,.55));stroke-linecap:round;stroke-linejoin:round;transform-box:fill-box;transform-origin:center}
-/* ombak: maju mendekati pulau lalu mundur menjauh sambil memudar; makin jauh dari pantai makin transparan */
-.og1{stroke-width:.7;stroke-dasharray:60 16 14 16;opacity:.95;--dp:-212;animation:ombakAlir 7s linear infinite,ombakGerak 4.2s ease-in-out infinite}
-.og2{stroke-width:.6;stroke-dasharray:40 24 10 24;opacity:.55;--dp:-196;animation:ombakAlir 9s linear infinite reverse,ombakGerak 4.8s ease-in-out infinite -1.6s}
-.og3{stroke-width:.5;stroke-dasharray:24 36 8 32;opacity:.28;--dp:-200;animation:ombakAlir 11s linear infinite,ombakGerak 5.4s ease-in-out infinite -3.2s}
-@keyframes ombakAlir{to{stroke-dashoffset:var(--dp)}}
+/* ombak: garis tidak berjalan mengelilingi pulau — hanya maju mendekati pantai lalu mundur menjauh sambil memudar hingga hilang */
+.og1{stroke-width:.7;stroke-dasharray:60 16 14 16;opacity:.95;animation:ombakGerak 4.2s ease-in-out infinite}
+.og2{stroke-width:.6;stroke-dasharray:40 24 10 24;opacity:.55;animation:ombakGerak 4.8s ease-in-out infinite -1.6s}
+.og3{stroke-width:.5;stroke-dasharray:24 36 8 32;opacity:.28;animation:ombakGerak 5.4s ease-in-out infinite -3.2s}
 @keyframes ombakGerak{0%{transform:scale(1.035);stroke-opacity:0}45%{transform:scale(.975);stroke-opacity:1}55%{transform:scale(.975);stroke-opacity:1}100%{transform:scale(1.035);stroke-opacity:0}}
 @keyframes maju{from{transform:scale(.985);stroke-opacity:.45}to{transform:scale(1.018);stroke-opacity:1}}
 .inset img{filter:drop-shadow(0 0 3px var(--shallow)) drop-shadow(0 0 9px var(--shallow))}
