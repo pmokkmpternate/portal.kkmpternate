@@ -80,9 +80,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .top .tema-btn+.burger{margin-inline-start:-4px}
 /* desktop: tombol siang/malam jadi tab di tepi kiri layar (tetap terlihat saat menggulir) */
 @media (min-width:1024px){
-  .tema-btn{position:fixed;left:0;top:clamp(200px,24vh,280px);z-index:45;width:80px;height:80px;border-radius:0 40px 40px 0;padding-right:8px;box-shadow:0 6px 18px rgba(11,79,179,.35);transition:width .2s,background .2s}
-  .tema-btn:hover{width:90px}.tema-btn:active{transform:none;width:84px}
-  .tema-btn svg{width:26px;height:26px}.tema-btn .i-lampu{width:28px;height:28px}
+  .tema-btn{position:fixed;left:0;top:clamp(200px,24vh,280px);z-index:45;width:56px;height:56px;border-radius:0 28px 28px 0;padding-right:6px;box-shadow:0 4px 14px rgba(11,79,179,.3);transition:width .2s,background .2s}
+  .tema-btn:hover{width:62px}.tema-btn:active{transform:none;width:58px}
+  .tema-btn svg{width:20px;height:20px}.tema-btn .i-lampu{width:22px;height:22px}
   .top .tema-btn+.burger{margin-inline-start:0}
 }
 /* mode malam: Danau Tolire lebih gelap */
@@ -191,6 +191,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes haluan{to{stroke-dashoffset:-1.15}}
 .kapal-jejak circle{fill:#fff}
 .kapal-jejak path{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round}
+:root[data-theme=dark] #speed-jejak{opacity:.6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #speed-jejak{opacity:.6}}
 :root[data-theme=dark] .kapal,:root[data-theme=dark] .kapal-jejak{filter:brightness(.85)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .kapal,:root:not([data-theme=light]) .kapal-jejak{filter:brightness(.85)}}
 @media (prefers-reduced-motion:reduce){.haluan{animation:none}}
@@ -1279,7 +1281,8 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
       const b = { id, el, slot, lamaSandar, panjang: parseFloat(el.querySelector('image').getAttribute('width')), tujuan: 'sofifi',
         s: 0, arah: -1, v: 0, fase: 'sandar', tunggu: 0, hadap: null, tSemprot: 0, fasa: Math.random() * 6, jejak: [] };
       Object.assign(b, mulai);
-      const g = document.createElementNS(NS, 'path'); g.setAttribute('stroke-width', 0.55); JJ.insertBefore(g, JJ.firstChild); b.garis = g;
+      // jejak buih: 4 potongan yang makin tipis & makin pudar ke belakang (bukan satu garis lurus yang rata)
+      b.garis = [0.6, 0.46, 0.34, 0.22].map(w => { const g = document.createElementNS(NS, 'path'); g.setAttribute('stroke-width', w); JJ.insertBefore(g, JJ.firstChild); return g; });
       return b;
     }
     const B = [
@@ -1323,9 +1326,15 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
       const tanda = maju >= 0 ? 1 : -1, gx = Math.cos(b.hadap) * tanda, gy = Math.sin(b.hadap) * tanda;
       const bx = q.x - gx * b.panjang * 0.5, by = q.y - gy * b.panjang * 0.5;
       if (b.v > 0.1) { b.jejak.unshift([bx, by]); if (b.jejak.length > 120) b.jejak.length = 120; } else if (b.jejak.length) b.jejak.length = Math.max(0, b.jejak.length - 2);
-      let d = '', jr = 0;
-      for (let i = 0; i < b.jejak.length; i++) { if (i) jr += Math.hypot(b.jejak[i][0] - b.jejak[i - 1][0], b.jejak[i][1] - b.jejak[i - 1][1]); if (jr > 9) break; d += (i ? 'L' : 'M') + b.jejak[i][0].toFixed(2) + ' ' + b.jejak[i][1].toFixed(2); }
-      b.garis.setAttribute('d', d); b.garis.setAttribute('opacity', (0.35 * laju).toFixed(2));
+      const PJ = 7, POT = b.garis.length, dd = Array(POT).fill(''); let jr = 0, prev = null;
+      for (let i = 0; i < b.jejak.length; i++) {
+        if (i) jr += Math.hypot(b.jejak[i][0] - b.jejak[i - 1][0], b.jejak[i][1] - b.jejak[i - 1][1]);
+        if (jr > PJ) break;
+        const k = Math.min(POT - 1, Math.floor(jr / (PJ / POT))), pt = b.jejak[i][0].toFixed(2) + ' ' + b.jejak[i][1].toFixed(2);
+        if (!dd[k]) dd[k] = 'M' + (prev || pt);                       // potongan baru tersambung ke titik sebelumnya
+        dd[k] += 'L' + pt; prev = pt;
+      }
+      b.garis.forEach((g, k) => { g.setAttribute('d', dd[k]); g.setAttribute('opacity', (0.32 * laju * [1, 0.6, 0.32, 0.12][k]).toFixed(3)); });
       b.tSemprot -= dt;
       if (laju > 0.1 && b.tSemprot <= 0) { b.tSemprot = 0.05 / Math.max(0.3, laju); semprot(bx, by, gx, gy, laju); }
       ikutGerak(b.el);
