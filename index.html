@@ -421,7 +421,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes kelip{50%{opacity:.95}}
 .bintang{transition:opacity 1.5s}
 :root[data-cuaca=hujan] .bintang,:root[data-cuaca=petir] .bintang,:root[data-cuaca=mendung] .bintang,:root[data-cuaca=kabut] .bintang{opacity:0}
-@media (prefers-reduced-motion:reduce){.bintang i{animation:none}}
+/* pantulan bulan di air: cahaya blur & transparan + riak, terangnya mengikuti fase bulan (--pb) */
+.pantulan{position:absolute;left:max(9vw,96px);top:118px;width:90px;height:150px;opacity:var(--pb,0);transition:opacity 1.5s}
+.pantulan b{position:absolute;left:10px;top:0;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,rgba(255,248,222,.5),rgba(255,240,205,.18) 45%,rgba(255,240,205,0) 70%);filter:blur(7px);animation:pbGoyang 6s ease-in-out infinite}
+.pantulan i{position:absolute;left:50%;height:3px;border-radius:50%;background:rgba(255,246,218,.34);filter:blur(1.6px);animation:pbRiak 3.2s ease-in-out infinite alternate}
+.pantulan i:nth-child(2){top:64px;width:54px;margin-left:-27px}
+.pantulan i:nth-child(3){top:80px;width:40px;margin-left:-20px;animation-delay:-.9s;opacity:.75}
+.pantulan i:nth-child(4){top:95px;width:30px;margin-left:-15px;animation-delay:-1.8s;opacity:.55}
+.pantulan i:nth-child(5){top:109px;width:20px;margin-left:-10px;animation-delay:-2.6s;opacity:.35}
+@keyframes pbGoyang{50%{transform:scaleX(1.18) translateY(2px)}}
+@keyframes pbRiak{from{transform:translateX(-6px) scaleX(.85)}to{transform:translateX(6px) scaleX(1.15)}}
+@media (max-width:760px){.pantulan{left:auto;right:9%;top:150px;transform:scale(.8);transform-origin:top right}}
+:root[data-cuaca=hujan] .pantulan,:root[data-cuaca=petir] .pantulan,:root[data-cuaca=mendung] .pantulan,:root[data-cuaca=kabut] .pantulan{opacity:0}
+@media (prefers-reduced-motion:reduce){.bintang i,.pantulan b,.pantulan i{animation:none}}
 /* ===== gempa terkini (BMKG): gelombang berdenyut di tepi peta menunjuk arah lokasi gempa ===== */
 .gempa{position:absolute;z-index:9;transform:translate(-50%,-50%);width:0;height:0;border:0;padding:0;background:none;cursor:pointer}
 .gempa i{position:absolute;left:0;top:0;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:2px solid #ff4d3d;opacity:0;animation:gempaGel 2.4s ease-out infinite}
@@ -507,7 +519,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   .lead .nm{font-size:13px}.lead .rl{font-size:14px}
 }
 </style>
-<div class="langit-malam" aria-hidden="true"><div class="bintang" id="bintang"></div></div>
+<div class="langit-malam" aria-hidden="true"><div class="bintang" id="bintang"></div><div class="pantulan" id="pantulan"><b></b><i></i><i></i><i></i><i></i></div></div>
 <div class="cuaca" id="cuaca" aria-hidden="true"><div class="c-redup"></div><div class="c-awan"><i></i><i></i><i></i><i></i><i></i></div><div class="c-kabut"><i></i><i></i></div><canvas class="c-hujan" id="cHujan"></canvas><div class="c-kilat" id="cKilat"></div></div>
 <main class="stage">
   <div class="side">
@@ -1195,6 +1207,13 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
     // --- bintang (posisi acak, berkelip)
     const bin = $('bintang');
     if (bin) { let h = ''; for (let i = 0; i < 90; i++) h += `<i style="left:${(Math.random() * 100).toFixed(2)}%;top:${(Math.random() * 100).toFixed(2)}%;--t:${(2 + Math.random() * 3).toFixed(1)}s;--d:${(-Math.random() * 5).toFixed(1)}s;transform:scale(${(.6 + Math.random() * .9).toFixed(2)})"></i>`; bin.innerHTML = h; }
+    // --- pantulan bulan: terangnya menurut fase hari ini (0 = bulan baru, 0,5 = purnama)
+    window.KKMP_BULAN = (p) => {
+      if (p == null) { const SIN = 29.530588853, ref = Date.UTC(2000, 0, 6, 18, 14); p = (((Date.now() - ref) / 864e5) % SIN + SIN) % SIN / SIN; }
+      const terang = (1 - Math.cos(2 * Math.PI * p)) / 2, el = $('pantulan');
+      if (el) { el.style.setProperty('--pb', terang < .08 ? 0 : (.2 + terang * .8).toFixed(2)); el.title = 'Pantulan bulan (' + Math.round(terang * 100) + '% terang)'; }
+    };
+    KKMP_BULAN(); setInterval(() => { if (!window.KKMP_BULAN_PAKSA) KKMP_BULAN(); }, 60 * 60e3);
     // --- gempa terkini BMKG (M≥5, 24 jam terakhir, radius 600 km dari Ternate)
     const TERNATE = [0.79, 127.38];
     const jarakKm = (a, b) => { const R = 6371, t = x => x * Math.PI / 180, dLat = t(b[0] - a[0]), dLng = t(b[1] - a[1]); const h = Math.sin(dLat / 2) ** 2 + Math.cos(t(a[0])) * Math.cos(t(b[0])) * Math.sin(dLng / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
@@ -1242,11 +1261,13 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
       <label>Waktu<select id="dmWaktu"><option value="">Otomatis (jam WIT)</option><option value="fajar">Fajar 05.00–06.00</option><option value="siang">Siang</option><option value="petang">Petang 17.00–18.30</option><option value="malam">Malam</option></select></label>
       <label>Cuaca<select id="dmCuaca"><option value="">Otomatis (cuaca Ternate)</option><option value="0">Cerah</option><option value="2">Berawan</option><option value="3">Mendung</option><option value="53">Gerimis</option><option value="63">Hujan</option><option value="65">Hujan lebat</option><option value="95">Badai petir</option><option value="45">Kabut</option></select></label>
       <label>Angin (asap gunung & ombak)<select id="dmAngin"><option value="">Otomatis</option><option value="4,270">Tenang</option><option value="15,270">Sedang · dari barat</option><option value="15,90">Sedang · dari timur</option><option value="32,270">Kencang · dari barat</option><option value="32,90">Kencang · dari timur</option></select></label>
+      <label>Fase bulan (pantulan di laut, saat malam)<input type="range" id="dmBulan" min="0" max="1" step=".01" value=".5"><small id="dmBulanT">Otomatis (hari ini)</small></label>
       <label>Gempa<select id="dmGempa"><option value="">Otomatis (BMKG)</option><option value="x">Tidak ada</option><option value="bl">Contoh: M5,4 barat laut</option><option value="tg">Contoh: M6,1 tenggara</option></select></label>
       <small>Panel ini hanya tampil di halaman demo (alamat dengan ?demo=1). Pengunjung biasa melihat kondisi sebenarnya.</small></div>`;
     document.body.appendChild(d);
     const v = id => d.querySelector('#' + id);
     v('dmWaktu').onchange = e => { window.KKMP_FASE_PAKSA = e.target.value || null; try { localStorage.removeItem('kkmp_tema2'); } catch (x) {} KKMP_TEMA && KKMP_TEMA(); v('dmCuaca').onchange({ target: v('dmCuaca') }); };
+    v('dmBulan').oninput = e => { window.KKMP_BULAN_PAKSA = true; const p = +e.target.value, t = (1 - Math.cos(2 * Math.PI * p)) / 2; KKMP_BULAN(p); v('dmBulanT').textContent = Math.round(t * 100) + '% terang' + (t > .97 ? ' · purnama' : t < .08 ? ' · bulan baru (tidak tampak)' : ''); };
     v('dmCuaca').onchange = e => { e.target.value === '' ? KKMP_CUACA_MUAT() : window.__cuaca(+e.target.value); };
     v('dmAngin').onchange = e => { if (!e.target.value) KKMP_ANGIN_PAKSA(null); else { const [k, a] = e.target.value.split(',').map(Number); KKMP_ANGIN_PAKSA(k, a); } };
     v('dmGempa').onchange = e => {
