@@ -14,7 +14,7 @@
 window.KKMP_FASE=function(){if(window.KKMP_FASE_PAKSA)return KKMP_FASE_PAKSA;var n=new Date(Date.now()+9*36e5),m=n.getUTCHours()*60+n.getUTCMinutes();return m<300||m>=1110?'malam':m<360?'fajar':m>=1020?'petang':'siang'};
 window.KKMP_PILIHAN=function(){try{var o=JSON.parse(localStorage.getItem('kkmp_tema2')||'null');if(o&&(o.t==='light'||o.t==='dark')&&o.fase===KKMP_FASE()&&Date.now()-o.w<14*36e5)return o;localStorage.removeItem('kkmp_tema2')}catch(e){}return null};
 (function(){var d=document.documentElement,f=KKMP_FASE(),o=KKMP_PILIHAN();try{localStorage.removeItem('kkmp_tema')}catch(e){}
-d.dataset.theme=o?o.t:(f==='malam'?'dark':'light');if(!o&&(f==='petang'||f==='fajar'))d.dataset[f]='';if(f==='malam')d.dataset.malamAsli=''})();
+d.dataset.tema=o?o.t:(f==='malam'?'dark':'light');if(!o&&(f==='petang'||f==='fajar'))d.dataset[f]='';if(f==='malam')d.dataset.malamAsli=''})();
 </script>
 <!-- pratinjau tautan (WhatsApp, Facebook, Telegram, X) -->
 <meta property="og:type" content="website">
@@ -54,7 +54,8 @@ d.dataset.theme=o?o.t:(f==='malam'?'dark':'light');if(!o&&(f==='petang'||f==='fa
    COLOUR and TYPE: laut #01befe, biru tua #0b4fb3, merah-putih KKMP; Poppins + DM Sans
    LAYOUT: kartu pejabat kiri-kanan, peta di tengah, dok aplikasi melayang di bawah */
 :root{color-scheme:light dark;--sea:light-dark(#aae4fc,#0b2238);--shallow:light-dark(#d2f6ff,#18466a);--l0:light-dark(#b8e46c,#3b6238);--l1:light-dark(#a5db5e,#365c34);--l2:light-dark(#91d151,#315630);--l3:light-dark(#7cc645,#2c502c);--l4:light-dark(#66b93b,#274a28);--l5:light-dark(#51ab33,#224424);--l6:light-dark(#3e9b2c,#1d3e20);--l7:light-dark(#2d8926,#18381c);--l8:light-dark(#207621,#133218);--city:light-dark(#e6e8ec,#253241);--street:light-dark(#ffffff,rgba(255,255,255,.22));--sand:light-dark(#f6dca5,#6d6248);--nb:light-dark(#98dff3,#12304b);--coast:light-dark(#ffffff,rgba(220,235,255,.55));--road:light-dark(#ffffff,rgba(255,255,255,.45));--hl:light-dark(#ffd43b,#ffb703);--tree1:light-dark(#43a047,#2f6a34);--tree2:light-dark(#2e7d32,#1f4a24);--lamp:light-dark(transparent,#ffd54f);--ink:light-dark(#0b2545,#eef6ff);--soft:light-dark(#4a6582,#b8cde4);--card:light-dark(#ffffff,#0d2a47);--glass:light-dark(rgba(255,255,255,.72),rgba(8,30,56,.72));--blue:#0b4fb3;--blue2:#2f7fe0;--red:#e11d2a;--line:light-dark(rgba(11,37,69,.12),rgba(255,255,255,.14))}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* skema warna dikunci ke mode peta sendiri (tidak bisa ditimpa penampil/halaman yang menyematkan) */
+:root[data-tema=light],:root[data-tema=light] body{color-scheme:light!important}:root[data-tema=dark],:root[data-tema=dark] body{color-scheme:dark!important}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;transition:background .4s}
@@ -82,8 +83,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tema-btn:hover{background:#2a72cc}.tema-btn:active{transform:scale(.92)}
 .tema-btn:focus-visible,.burger:focus-visible{outline:3px solid #ffd43b;outline-offset:2px}
 .tema-btn svg{width:22px;height:22px}.tema-btn .i-lampu{display:none;width:24px;height:24px}
-:root[data-theme=dark] .tema-btn .i-bulan{display:none}:root[data-theme=dark] .tema-btn .i-lampu{display:block}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tema-btn .i-bulan{display:none}:root:not([data-theme=light]) .tema-btn .i-lampu{display:block}}
+:root[data-tema=dark] .tema-btn .i-bulan{display:none}:root[data-tema=dark] .tema-btn .i-lampu{display:block}
+@media (prefers-color-scheme:dark){:root:not([data-tema=light]) .tema-btn .i-bulan{display:none}:root:not([data-tema=light]) .tema-btn .i-lampu{display:block}}
 .top .tema-btn+.burger{margin-inline-start:-4px}
 /* desktop: tombol siang/malam jadi tab di tepi kiri layar (tetap terlihat saat menggulir) */
 @media (min-width:1024px){
@@ -94,21 +95,21 @@ button{font:inherit;color:inherit;cursor:pointer}
 }
 /* mode malam: Danau Tolire lebih gelap */
 .tolire image{transition:filter .6s}
-:root[data-theme=dark] .tolire image{filter:brightness(.5) saturate(.8)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tolire image{filter:brightness(.5) saturate(.8)}}
+:root[data-tema=dark] .tolire image{filter:brightness(.5) saturate(.8)}
+@media (prefers-color-scheme:dark){:root:not([data-tema=light]) .tolire image{filter:brightness(.5) saturate(.8)}}
 /* mode malam: lampu kendaraan menyala */
 /* mode malam: lampu landasan bandara menyala (merah sedikit berdenyut) */
 .bandara-lampu{opacity:0;transition:opacity .6s;pointer-events:none}
 .lp-putih{fill:#fffbea}.lp-hijau{fill:#5dff7a}.lp-merah{fill:#ff4d4d;animation:lpDenyut 2.4s ease-in-out infinite}
 @keyframes lpDenyut{50%{opacity:.55}}
-:root[data-theme=dark] .bandara-lampu{opacity:1}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bandara-lampu{opacity:1}}
+:root[data-tema=dark] .bandara-lampu{opacity:1}
+@media (prefers-color-scheme:dark){:root:not([data-tema=light]) .bandara-lampu{opacity:1}}
 @media (prefers-reduced-motion:reduce){.lp-merah{animation:none}}
 .mobil .sorot{opacity:0;transition:opacity .6s;pointer-events:none}
 .mobil .berkas path{fill:url(#sorotG);mix-blend-mode:screen}
 .mobil .ld{fill:url(#lampuG)}.mobil .rem{opacity:.8}.mobil .lb-pancar{fill:url(#remG)}.mobil .lb{fill:#ff5a5a;opacity:.55}
-:root[data-theme=dark] .mobil .sorot{opacity:1}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mobil .sorot{opacity:1}}
+:root[data-tema=dark] .mobil .sorot{opacity:1}
+@media (prefers-color-scheme:dark){:root:not([data-tema=light]) .mobil .sorot{opacity:1}}
 @media(max-width:760px){.nav{display:none}.cta{padding:0 16px;font-size:14px}.brand b{font-size:27px}.brand small{font-size:11.5px}.brand img{height:38px}.brand{gap:8px}}
 @media(max-width:420px){.cta{display:none}}
 </style>
@@ -161,9 +162,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cuaca{position:fixed;inset:0;pointer-events:none;z-index:12;overflow:hidden}
 .cuaca>*{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.5s}
 .c-redup{background:linear-gradient(180deg,rgba(38,56,80,.34),rgba(38,56,80,.2))}
-:root[data-theme=dark] .c-redup{background:linear-gradient(180deg,rgba(0,6,16,.38),rgba(0,6,16,.22))}
+:root[data-tema=dark] .c-redup{background:linear-gradient(180deg,rgba(0,6,16,.38),rgba(0,6,16,.22))}
 .c-awan i{position:absolute;left:-70vmax;width:70vmax;height:34vmax;border-radius:50%;background:radial-gradient(ellipse at center,rgba(64,78,98,.42),rgba(64,78,98,0) 68%);animation:awanGeser linear infinite}
-:root[data-theme=dark] .c-awan i{background:radial-gradient(ellipse at center,rgba(0,0,0,.45),rgba(0,0,0,0) 68%)}
+:root[data-tema=dark] .c-awan i{background:radial-gradient(ellipse at center,rgba(0,0,0,.45),rgba(0,0,0,0) 68%)}
 .c-awan i:nth-child(1){top:-6%;animation-duration:110s;animation-delay:-10s}
 .c-awan i:nth-child(2){top:22%;animation-duration:140s;animation-delay:-70s;transform:scale(1.3)}
 .c-awan i:nth-child(3){top:48%;animation-duration:120s;animation-delay:-35s}
@@ -171,13 +172,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .c-awan i:nth-child(5){top:8%;animation-duration:180s;animation-delay:-140s;transform:scale(.9)}
 @keyframes awanGeser{to{left:110vw}}
 .c-kabut{background:linear-gradient(180deg,rgba(236,242,247,.55),rgba(236,242,247,.3))}
-:root[data-theme=dark] .c-kabut{background:linear-gradient(180deg,rgba(140,158,178,.32),rgba(140,158,178,.18))}
+:root[data-tema=dark] .c-kabut{background:linear-gradient(180deg,rgba(140,158,178,.32),rgba(140,158,178,.18))}
 .c-kabut i{position:absolute;left:-60%;width:160%;height:45%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,255,255,.5),rgba(255,255,255,0) 70%);animation:kabutGeser 60s ease-in-out infinite alternate}
-:root[data-theme=dark] .c-kabut i{background:radial-gradient(ellipse at center,rgba(170,185,205,.3),rgba(170,185,205,0) 70%)}
+:root[data-tema=dark] .c-kabut i{background:radial-gradient(ellipse at center,rgba(170,185,205,.3),rgba(170,185,205,0) 70%)}
 .c-kabut i:nth-child(1){top:20%}.c-kabut i:nth-child(2){top:60%;animation-duration:80s;animation-direction:alternate-reverse}
 @keyframes kabutGeser{to{transform:translateX(30%)}}
 .c-kilat{background:radial-gradient(ellipse at 60% 20%,rgba(255,255,255,.95),rgba(220,232,255,.6) 45%,rgba(200,215,255,.25));transition:none}
-:root[data-cuaca-gelap] body::before{opacity:0;transition:opacity 1.5s}
 @media (prefers-reduced-motion:reduce){.c-awan i,.c-kabut i{animation:none}.c-awan i{left:10vw}}
 .mapwrap{position:relative;height:clamp(620px,calc(130vh - 110px),1600px);aspect-ratio:118/174;margin:0 auto;max-width:100%}
 .peta{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -208,16 +208,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bandara image{filter:drop-shadow(0 .3px .4px rgba(0,0,0,.35))}
 .bandara:hover .bandara-in,.bandara:focus-visible .bandara-in,.bandara.on .bandara-in{transform:scale(1.18)}
 .bandara.on image,.bandara:focus-visible image{filter:drop-shadow(0 .3px .4px rgba(0,0,0,.35)) drop-shadow(0 0 .8px #ffd43b)}
-:root[data-theme=dark] .bandara{filter:brightness(.8)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bandara{filter:brightness(.8)}}
+:root[data-tema=dark] .bandara{filter:brightness(.8)}
+@media (prefers-color-scheme:dark){:root:not([data-tema=light]) .bandara{filter:brightness(.8)}}
 .langit{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:8}
 .pesawat{pointer-events:auto;outline:none}
 .pesawat-in{transform-box:fill-box;transform-origin:center;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
 .pesawat:hover .pesawat-in,.pesawat.on .pesawat-in{transform:scale(1.2)}
 .pesawat-bayang image{filter:brightness(0) blur(.35px)}
 .pesawat.on image,.pesawat:focus-visible image{filter:drop-shadow(0 0 .8px #ffd43b)}
-:root[data-theme=dark] .pesawat image{filter:brightness(.85)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pesawat image{filter:brightness(.85)}}
+:root[data-tema=dark] .pesawat image{filter:brightness(.85)}
+@media (prefers-color-scheme:dark){:root:not([data-tema=light]) .pesawat image{filter:brightness(.85)}}
 .kapal{outline:none}
 .kapal image{filter:drop-shadow(0 .35px .35px rgba(0,30,60,.35))}
 .kapal.on image,.kapal:focus-visible image{filter:drop-shadow(0 .35px .35px rgba(0,30,60,.35)) drop-shadow(0 0 .8px #ffd43b)}
@@ -230,10 +230,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes haluan{to{stroke-dashoffset:-1.15}}
 .kapal-jejak circle{fill:#fff}
 .kapal-jejak path{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round}
-:root[data-theme=dark] #speed-jejak{opacity:.6}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #speed-jejak{opacity:.6}}
-:root[data-theme=dark] .kapal,:root[data-theme=dark] .kapal-jejak{filter:brightness(.85)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .kapal,:root:not([data-theme=light]) .kapal-jejak{filter:brightness(.85)}}
+:root[data-tema=dark] #speed-jejak{opacity:.6}
+@media (prefers-color-scheme:dark){:root:not([data-tema=light]) #speed-jejak{opacity:.6}}
+:root[data-tema=dark] .kapal,:root[data-tema=dark] .kapal-jejak{filter:brightness(.85)}
+@media (prefers-color-scheme:dark){:root:not([data-tema=light]) .kapal,:root:not([data-tema=light]) .kapal-jejak{filter:brightness(.85)}}
 @media (prefers-reduced-motion:reduce){.haluan{animation:none}}
 
 .speed.biru image{filter:hue-rotate(185deg) saturate(1.2) drop-shadow(0 .3px .3px rgba(0,30,60,.35))}
@@ -269,8 +269,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   35%{transform:translate(calc(var(--xx)*.25),-30cqw) scale(1.25);opacity:.8}
   70%{transform:translate(calc(var(--xx)*.7),-58cqw) scale(2.1);opacity:.45}
   100%{transform:translate(var(--xx),-76cqw) scale(2.9);opacity:0}}
-:root[data-theme=dark] .asap{opacity:.45}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .asap{opacity:.45}}
+:root[data-tema=dark] .asap{opacity:.45}
+@media (prefers-color-scheme:dark){:root:not([data-tema=light]) .asap{opacity:.45}}
 @media (prefers-reduced-motion:reduce){.asap i{animation:none;opacity:.45;transform:translate(4cqw,-14cqw) scale(1)}.asap i~i{display:none}.gunung{transition:none}}
 /* Pelabuhan Ahmad Yani: ikon jangkar di bibir pantai kota */
 .pelabuhan{position:absolute;width:max(16px,calc(22px * var(--sk,1)));transform:translate(-50%,-50%);border:0;background:none;padding:0;cursor:pointer;z-index:3;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
@@ -365,10 +365,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .km-ket{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:12px;color:var(--soft)}
 @media (prefers-reduced-motion:reduce){.km-bar i{animation:none}}
 @keyframes kartu{from{opacity:0;transform:translateY(8px) scale(.92)}to{opacity:1;transform:none}}
-:root[data-theme=dark] .mobil image{filter:brightness(.8)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mobil image{filter:brightness(.8)}}
-:root[data-theme=dark] .pulau-img{filter:brightness(.55) saturate(.85)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pulau-img{filter:brightness(.55) saturate(.85)}}
+:root[data-tema=dark] .mobil image{filter:brightness(.8)}
+@media (prefers-color-scheme:dark){:root:not([data-tema=light]) .mobil image{filter:brightness(.8)}}
+:root[data-tema=dark] .pulau-img{filter:brightness(.55) saturate(.85)}
+@media (prefers-color-scheme:dark){:root:not([data-tema=light]) .pulau-img{filter:brightness(.55) saturate(.85)}}
 .pantai path{fill:none;stroke:var(--coast);stroke-width:2.6;stroke-linejoin:round}
 .pasir path{fill:var(--sand);stroke:var(--sand);stroke-width:1.2;stroke-linejoin:round}
 .l0{fill:var(--l0)}.l1{fill:var(--l1)}.l2{fill:var(--l2)}.l3{fill:var(--l3)}.l4{fill:var(--l4)}.l5{fill:var(--l5)}.l6{fill:var(--l6)}.l7{fill:var(--l7)}.l8{fill:var(--l8)}
@@ -383,28 +383,26 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lampu circle{fill:var(--lamp)}
 /* peta kecil (Batang Dua & Moti): meredup di malam hari, lampu permukiman menyala (petang: mulai menyala redup) */
 .ipeta img{transition:filter .6s}
-:root[data-theme=dark] .ipeta img{filter:brightness(.55) saturate(.85)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ipeta img{filter:brightness(.55) saturate(.85)}}
+:root[data-tema=dark] .ipeta img{filter:brightness(.55) saturate(.85)}
+@media (prefers-color-scheme:dark){:root:not([data-tema=light]) .ipeta img{filter:brightness(.55) saturate(.85)}}
 .ilampu{position:absolute;inset:0;pointer-events:none;z-index:2}
 .ilampu i{position:absolute;width:2.6px;height:2.6px;margin:-1.3px 0 0 -1.3px;border-radius:50%;background:#ffe08a;box-shadow:0 0 3px 1px rgba(255,200,80,.6);opacity:0;transition:opacity .8s}
-:root[data-theme=dark] .ilampu i{opacity:1;animation:iKedip 3.2s ease-in-out var(--d,0s) infinite}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ilampu i{opacity:1;animation:iKedip 3.2s ease-in-out var(--d,0s) infinite}}
+:root[data-tema=dark] .ilampu i{opacity:1;animation:iKedip 3.2s ease-in-out var(--d,0s) infinite}
+@media (prefers-color-scheme:dark){:root:not([data-tema=light]) .ilampu i{opacity:1;animation:iKedip 3.2s ease-in-out var(--d,0s) infinite}}
 :root[data-petang] .ilampu i{opacity:.5}
 @keyframes iKedip{50%{opacity:.7}}
 @media (prefers-reduced-motion:reduce){.ilampu i{animation:none!important}}
-/* ===== mode petang (otomatis 17.00–18.30 WIT): langit & laut jingga keemasan, pulau hangat, lampu kota mulai menyala ===== */
+/* ===== mode petang (otomatis 17.00–18.30 WIT): langit & laut jingga keemasan, pulau hangat, lampu kota mulai menyala (tanpa bulatan matahari) ===== */
 :root[data-petang]{--sea:#f2b48c;--shallow:#fbd6b2;--nb:#eba27e;--coast:rgba(255,246,232,.9);--lamp:rgba(255,214,110,.55)}
 :root[data-petang] body{background:linear-gradient(180deg,#ffb877 0%,#f7a486 38%,#e6929a 70%,#b98aa9 100%) fixed}
-:root[data-petang] body::before{content:"";position:fixed;left:-12vmax;top:-14vmax;width:46vmax;height:46vmax;border-radius:50%;pointer-events:none;z-index:-1;
-  background:radial-gradient(circle,rgba(255,244,196,.95) 0 9%,rgba(255,206,120,.55) 22%,rgba(255,160,90,.18) 45%,rgba(255,140,90,0) 70%)}
+
 :root[data-petang] .pulau-img,:root[data-petang] .ipeta img{filter:sepia(.28) saturate(1.15) hue-rotate(-12deg) brightness(.93)}
 :root[data-petang] .ld1,:root[data-petang] .ld2{opacity:.8}
 :root[data-petang] .tolire image{filter:sepia(.35) hue-rotate(-15deg) brightness(.9)}
-/* ===== fajar (otomatis 05.00–06.00 WIT): cahaya pagi keemasan-merah muda dari timur (kanan) ===== */
+/* ===== fajar (otomatis 05.00–06.00 WIT): cahaya pagi keemasan-merah muda (tanpa bulatan matahari) ===== */
 :root[data-fajar]{--sea:#c9dcf0;--shallow:#e8eef8;--nb:#b9cde6;--lamp:rgba(255,214,110,.35)}
 :root[data-fajar] body{background:linear-gradient(200deg,#ffc6a0 0%,#f6c3c7 28%,#cfd6ef 60%,#b6d3ee 100%) fixed}
-:root[data-fajar] body::before{content:"";position:fixed;right:-12vmax;top:-10vmax;width:42vmax;height:42vmax;border-radius:50%;pointer-events:none;z-index:-1;
-  background:radial-gradient(circle,rgba(255,247,214,.95) 0 8%,rgba(255,214,170,.55) 22%,rgba(255,190,170,.2) 45%,rgba(255,180,170,0) 70%)}
+
 :root[data-fajar] .pulau-img,:root[data-fajar] .ipeta img{filter:saturate(.9) brightness(.96) sepia(.12) hue-rotate(-8deg)}
 :root[data-fajar] .ilampu i{opacity:.35}
 /* ===== angin: ombak lebih cepat & jelas saat angin kencang, lebih pelan saat tenang ===== */
@@ -416,24 +414,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* ===== langit malam: bintang berkelip di laut (saat cerah) ===== */
 .langit-malam{position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:0;transition:opacity 1.5s}
 /* bintang hanya saat malam sungguhan (jam WIT) dan tampilan gelap — tidak muncul bila gelap hanya karena tombol di siang/fajar/petang */
-:root[data-theme=dark][data-malam-asli] .langit-malam{opacity:1}
+:root[data-tema=dark][data-malam-asli] .langit-malam{opacity:1}
 .bintang i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 4px 1px rgba(255,255,255,.55);opacity:.2;animation:kelip var(--t,3s) ease-in-out var(--d,0s) infinite}
 @keyframes kelip{50%{opacity:.95}}
 .bintang{transition:opacity 1.5s}
 :root[data-cuaca=hujan] .bintang,:root[data-cuaca=petir] .bintang,:root[data-cuaca=mendung] .bintang,:root[data-cuaca=kabut] .bintang{opacity:0}
-/* pantulan bulan di air: cahaya blur & transparan + riak, terangnya mengikuti fase bulan (--pb) */
-.pantulan{position:absolute;left:max(9vw,96px);top:118px;width:90px;height:150px;opacity:var(--pb,0);transition:opacity 1.5s}
-.pantulan b{position:absolute;left:10px;top:0;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,rgba(255,248,222,.5),rgba(255,240,205,.18) 45%,rgba(255,240,205,0) 70%);filter:blur(7px);animation:pbGoyang 6s ease-in-out infinite}
-.pantulan i{position:absolute;left:50%;height:3px;border-radius:50%;background:rgba(255,246,218,.34);filter:blur(1.6px);animation:pbRiak 3.2s ease-in-out infinite alternate}
-.pantulan i:nth-child(2){top:64px;width:54px;margin-left:-27px}
-.pantulan i:nth-child(3){top:80px;width:40px;margin-left:-20px;animation-delay:-.9s;opacity:.75}
-.pantulan i:nth-child(4){top:95px;width:30px;margin-left:-15px;animation-delay:-1.8s;opacity:.55}
-.pantulan i:nth-child(5){top:109px;width:20px;margin-left:-10px;animation-delay:-2.6s;opacity:.35}
-@keyframes pbGoyang{50%{transform:scaleX(1.18) translateY(2px)}}
-@keyframes pbRiak{from{transform:translateX(-6px) scaleX(.85)}to{transform:translateX(6px) scaleX(1.15)}}
-@media (max-width:760px){.pantulan{left:auto;right:9%;top:150px;transform:scale(.8);transform-origin:top right}}
-:root[data-cuaca=hujan] .pantulan,:root[data-cuaca=petir] .pantulan,:root[data-cuaca=mendung] .pantulan,:root[data-cuaca=kabut] .pantulan{opacity:0}
-@media (prefers-reduced-motion:reduce){.bintang i,.pantulan b,.pantulan i{animation:none}}
+@media (prefers-reduced-motion:reduce){.bintang i{animation:none}}
 /* ===== gempa terkini (BMKG): gelombang berdenyut di tepi peta menunjuk arah lokasi gempa ===== */
 .gempa{position:absolute;z-index:9;transform:translate(-50%,-50%);width:0;height:0;border:0;padding:0;background:none;cursor:pointer}
 .gempa i{position:absolute;left:0;top:0;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:2px solid #ff4d3d;opacity:0;animation:gempaGel 2.4s ease-out infinite}
@@ -443,7 +429,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gempa.kiri span{left:auto;right:14px}
 @keyframes gempaGel{0%{transform:scale(.2);opacity:.9}100%{transform:scale(1.6);opacity:0}}
 .gempa-info{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:6px;margin:0;font:600 12.5px/1.3 "DM Sans",sans-serif;color:#d93a2b;text-decoration:none}
-:root[data-theme=dark] .gempa-info{color:#ff8a7a}
+:root[data-tema=dark] .gempa-info{color:#ff8a7a}
 /* ===== panel demo (hanya tampil dengan ?demo=1) ===== */
 .demo-panel{position:fixed;right:12px;bottom:12px;z-index:70;width:min(300px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:var(--card);color:var(--ink);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.3);font:14px/1.4 "DM Sans",sans-serif}
 .demo-panel summary{cursor:pointer;list-style:none;padding:12px 14px;font:700 14px Poppins,sans-serif;display:flex;align-items:center;gap:8px}
@@ -460,8 +446,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .smoke circle:nth-child(2){animation-delay:.8s}.smoke circle:nth-child(3){animation-delay:1.6s}
 @keyframes puff{0%,100%{opacity:.85;transform:translateY(0) scale(1)}50%{opacity:.35;transform:translateY(-3px) scale(1.15)}}
 .cloud{position:absolute;pointer-events:none;opacity:.7;animation:drift 40s linear infinite alternate;z-index:2}
-:root[data-theme=dark] .cloud{opacity:.12}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cloud{opacity:.12}}
+:root[data-tema=dark] .cloud{opacity:.12}
+@media (prefers-color-scheme:dark){:root:not([data-tema=light]) .cloud{opacity:.12}}
 @keyframes drift{to{transform:translateX(50px)}}
 .pin{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0;z-index:3}
 .pin svg{width:24px;height:30px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));transition:transform .2s}
@@ -519,7 +505,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   .lead .nm{font-size:13px}.lead .rl{font-size:14px}
 }
 </style>
-<div class="langit-malam" aria-hidden="true"><div class="bintang" id="bintang"></div><div class="pantulan" id="pantulan"><b></b><i></i><i></i><i></i><i></i></div></div>
+<div class="langit-malam" aria-hidden="true"><div class="bintang" id="bintang"></div></div>
 <div class="cuaca" id="cuaca" aria-hidden="true"><div class="c-redup"></div><div class="c-awan"><i></i><i></i><i></i><i></i><i></i></div><div class="c-kabut"><i></i><i></i></div><canvas class="c-hujan" id="cHujan"></canvas><div class="c-kilat" id="cKilat"></div></div>
 <main class="stage">
   <div class="side">
@@ -585,8 +571,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dock{position:sticky;bottom:12px;z-index:15;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;padding:10px max(3vw,12px) 4px}
 .app{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;width:84px}
 .app i{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:var(--glass);backdrop-filter:blur(10px);border:1.5px solid rgba(255,255,255,.7);box-shadow:0 8px 18px rgba(0,50,110,.18);color:#0b4fb3;transition:transform .2s}
-:root[data-theme=dark] .app i{color:#8cc4ff}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .app i{color:#8cc4ff}}
+:root[data-tema=dark] .app i{color:#8cc4ff}
+@media (prefers-color-scheme:dark){:root:not([data-tema=light]) .app i{color:#8cc4ff}}
 .app i svg{width:36px;height:36px;overflow:visible}
 .app{--ic:light-dark(#22384f,#e2ecf7);--ac:light-dark(#10b39f,#5eead4)}
 .app .ic{fill:none;stroke:var(--ic);stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
@@ -626,12 +612,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes tray{0%,62%,100%{transform:translateY(0)}72%{transform:translateY(2px)}84%{transform:translateY(-1px)}}
 .app:hover i,.app:focus-visible i{transform:translateY(-6px)}
 .app span{font:600 13px/1.2 Poppins,sans-serif;text-align:center;color:#06264d;text-shadow:0 1px 0 rgba(255,255,255,.5)}
-:root[data-theme=dark] .app span{color:#eef6ff;text-shadow:none}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .app span{color:#eef6ff;text-shadow:none}}
+:root[data-tema=dark] .app span{color:#eef6ff;text-shadow:none}
+@media (prefers-color-scheme:dark){:root:not([data-tema=light]) .app span{color:#eef6ff;text-shadow:none}}
 @media(max-width:600px){.dock{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.app{width:auto}.app i{width:56px;height:56px}}
 .foot{position:relative;z-index:20;text-align:center;font-size:13px;padding:14px 16px 22px;color:#06264d}
-:root[data-theme=dark] .foot{color:#cfe3f7}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .foot{color:#cfe3f7}}
+:root[data-tema=dark] .foot{color:#cfe3f7}
+@media (prefers-color-scheme:dark){:root:not([data-tema=light]) .foot{color:#cfe3f7}}
 </style>
 <nav class="dock" id="dock" aria-label="Aplikasi"></nav>
 <footer class="foot" id="kontak">© 2026 PMO Kota Ternate | Ifrah Hamim. Seluruh hak dilindungi.</footer>
@@ -1071,18 +1057,19 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
     const btn = $('temaBtn'), root = document.documentElement, meta = document.querySelector('meta[name=theme-color]');
     const terapkan = () => {
       const f = KKMP_FASE(), o = KKMP_PILIHAN();
-      root.dataset.theme = o ? o.t : (f === 'malam' ? 'dark' : 'light');
+      root.dataset.tema = o ? o.t : (f === 'malam' ? 'dark' : 'light');
       if (!o && f === 'petang') root.dataset.petang = ''; else delete root.dataset.petang;
       if (!o && f === 'fajar') root.dataset.fajar = ''; else delete root.dataset.fajar;
       if (f === 'malam') root.dataset.malamAsli = ''; else delete root.dataset.malamAsli;   // malam sungguhan menurut jam (bukan sekadar tombol gelap)
-      const g = root.dataset.theme === 'dark';
+      const g = root.dataset.tema === 'dark';
       if (btn) { btn.setAttribute('aria-label', g ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'); btn.setAttribute('aria-pressed', String(g)); }
       if (meta) meta.content = g ? '#0b2238' : ('petang' in root.dataset ? '#d9714f' : 'fajar' in root.dataset ? '#f2a27a' : '#0b4fb3');
     };
     window.KKMP_TEMA = terapkan;
     if (btn) btn.addEventListener('click', () => {
-      const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      try { localStorage.setItem('kkmp_tema2', JSON.stringify({ t, fase: KKMP_FASE(), w: Date.now() })); } catch (e) {}
+      const t = root.dataset.tema === 'dark' ? 'light' : 'dark', f = KKMP_FASE(), otomatis = f === 'malam' ? 'dark' : 'light';
+      // kembali ke tampilan otomatis waktu itu (mis. terang saat petang/fajar) → lepas pilihan manual agar suasana petang/fajar tetap tampil
+      try { if (t === otomatis) localStorage.removeItem('kkmp_tema2'); else localStorage.setItem('kkmp_tema2', JSON.stringify({ t, fase: f, w: Date.now() })); } catch (e) {}
       terapkan();
     });
     setInterval(terapkan, 30000);                                   // cek pergantian waktu tiap 30 detik
@@ -1125,7 +1112,7 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
       tetes.length = n;
     }
     function gambar(dt) {
-      const w = innerWidth, h = innerHeight, gelap = root.dataset.theme === 'dark';
+      const w = innerWidth, h = innerHeight, gelap = root.dataset.tema === 'dark';
       ctx.clearRect(0, 0, w, h);
       ctx.lineCap = 'round'; ctx.lineWidth = 1.1;
       const warna = gelap ? '170,195,225' : '232,243,255';
@@ -1173,7 +1160,7 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
     }
     async function muat() {
       const paksa = (new URLSearchParams(location.search).get('cuaca') || '').toLowerCase();
-      if (paksa in PRATINJAU) { terapkan(PRATINJAU[paksa], 27, 14, 250, root.dataset.theme === 'dark'); return; }
+      if (paksa in PRATINJAU) { terapkan(PRATINJAU[paksa], 27, 14, 250, root.dataset.tema === 'dark'); return; }
       let d = null;
       try { const c = JSON.parse(localStorage.getItem('kkmp_cuaca') || 'null'); if (c && Date.now() - c.w < 10 * 60e3) d = c.d; } catch (e) {}
       if (!d) {
@@ -1185,7 +1172,7 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
       let kode = d.weather_code; if ((d.precipitation || 0) > 0.1 && kode < 50) kode = 61;
       terapkan(kode, d.temperature_2m, d.wind_speed_10m, d.wind_direction_10m, !d.is_day);
     }
-    window.__cuaca = (kode) => terapkan(kode, 27, 14, 250, root.dataset.theme === 'dark');   // untuk pengujian
+    window.__cuaca = (kode) => terapkan(kode, 27, 14, 250, root.dataset.tema === 'dark');   // untuk pengujian
     window.KKMP_CUACA_MUAT = muat;
     addEventListener('resize', () => { if (hujan) ukur(); });
     muat(); setInterval(muat, 15 * 60e3);
@@ -1207,13 +1194,6 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
     // --- bintang (posisi acak, berkelip)
     const bin = $('bintang');
     if (bin) { let h = ''; for (let i = 0; i < 90; i++) h += `<i style="left:${(Math.random() * 100).toFixed(2)}%;top:${(Math.random() * 100).toFixed(2)}%;--t:${(2 + Math.random() * 3).toFixed(1)}s;--d:${(-Math.random() * 5).toFixed(1)}s;transform:scale(${(.6 + Math.random() * .9).toFixed(2)})"></i>`; bin.innerHTML = h; }
-    // --- pantulan bulan: terangnya menurut fase hari ini (0 = bulan baru, 0,5 = purnama)
-    window.KKMP_BULAN = (p) => {
-      if (p == null) { const SIN = 29.530588853, ref = Date.UTC(2000, 0, 6, 18, 14); p = (((Date.now() - ref) / 864e5) % SIN + SIN) % SIN / SIN; }
-      const terang = (1 - Math.cos(2 * Math.PI * p)) / 2, el = $('pantulan');
-      if (el) { el.style.setProperty('--pb', terang < .08 ? 0 : (.2 + terang * .8).toFixed(2)); el.title = 'Pantulan bulan (' + Math.round(terang * 100) + '% terang)'; }
-    };
-    KKMP_BULAN(); setInterval(() => { if (!window.KKMP_BULAN_PAKSA) KKMP_BULAN(); }, 60 * 60e3);
     // --- gempa terkini BMKG (M≥5, 24 jam terakhir, radius 600 km dari Ternate)
     const TERNATE = [0.79, 127.38];
     const jarakKm = (a, b) => { const R = 6371, t = x => x * Math.PI / 180, dLat = t(b[0] - a[0]), dLng = t(b[1] - a[1]); const h = Math.sin(dLat / 2) ** 2 + Math.cos(t(a[0])) * Math.cos(t(b[0])) * Math.sin(dLng / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
@@ -1261,13 +1241,11 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
       <label>Waktu<select id="dmWaktu"><option value="">Otomatis (jam WIT)</option><option value="fajar">Fajar 05.00–06.00</option><option value="siang">Siang</option><option value="petang">Petang 17.00–18.30</option><option value="malam">Malam</option></select></label>
       <label>Cuaca<select id="dmCuaca"><option value="">Otomatis (cuaca Ternate)</option><option value="0">Cerah</option><option value="2">Berawan</option><option value="3">Mendung</option><option value="53">Gerimis</option><option value="63">Hujan</option><option value="65">Hujan lebat</option><option value="95">Badai petir</option><option value="45">Kabut</option></select></label>
       <label>Angin (asap gunung & ombak)<select id="dmAngin"><option value="">Otomatis</option><option value="4,270">Tenang</option><option value="15,270">Sedang · dari barat</option><option value="15,90">Sedang · dari timur</option><option value="32,270">Kencang · dari barat</option><option value="32,90">Kencang · dari timur</option></select></label>
-      <label>Fase bulan (pantulan di laut, saat malam)<input type="range" id="dmBulan" min="0" max="1" step=".01" value=".5"><small id="dmBulanT">Otomatis (hari ini)</small></label>
       <label>Gempa<select id="dmGempa"><option value="">Otomatis (BMKG)</option><option value="x">Tidak ada</option><option value="bl">Contoh: M5,4 barat laut</option><option value="tg">Contoh: M6,1 tenggara</option></select></label>
       <small>Panel ini hanya tampil di halaman demo (alamat dengan ?demo=1). Pengunjung biasa melihat kondisi sebenarnya.</small></div>`;
     document.body.appendChild(d);
     const v = id => d.querySelector('#' + id);
     v('dmWaktu').onchange = e => { window.KKMP_FASE_PAKSA = e.target.value || null; try { localStorage.removeItem('kkmp_tema2'); } catch (x) {} KKMP_TEMA && KKMP_TEMA(); v('dmCuaca').onchange({ target: v('dmCuaca') }); };
-    v('dmBulan').oninput = e => { window.KKMP_BULAN_PAKSA = true; const p = +e.target.value, t = (1 - Math.cos(2 * Math.PI * p)) / 2; KKMP_BULAN(p); v('dmBulanT').textContent = Math.round(t * 100) + '% terang' + (t > .97 ? ' · purnama' : t < .08 ? ' · bulan baru (tidak tampak)' : ''); };
     v('dmCuaca').onchange = e => { e.target.value === '' ? KKMP_CUACA_MUAT() : window.__cuaca(+e.target.value); };
     v('dmAngin').onchange = e => { if (!e.target.value) KKMP_ANGIN_PAKSA(null); else { const [k, a] = e.target.value.split(',').map(Number); KKMP_ANGIN_PAKSA(k, a); } };
     v('dmGempa').onchange = e => {
