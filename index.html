@@ -14,7 +14,7 @@
 window.KKMP_FASE=function(){if(window.KKMP_FASE_PAKSA)return KKMP_FASE_PAKSA;var n=new Date(Date.now()+9*36e5),m=n.getUTCHours()*60+n.getUTCMinutes();return m<300||m>=1110?'malam':m<360?'fajar':m>=1020?'petang':'siang'};
 window.KKMP_PILIHAN=function(){try{var o=JSON.parse(localStorage.getItem('kkmp_tema2')||'null');if(o&&(o.t==='light'||o.t==='dark')&&o.fase===KKMP_FASE()&&Date.now()-o.w<14*36e5)return o;localStorage.removeItem('kkmp_tema2')}catch(e){}return null};
 (function(){var d=document.documentElement,f=KKMP_FASE(),o=KKMP_PILIHAN();try{localStorage.removeItem('kkmp_tema')}catch(e){}
-d.dataset.theme=o?o.t:(f==='malam'?'dark':'light');if(!o&&(f==='petang'||f==='fajar'))d.dataset[f]=''})();
+d.dataset.theme=o?o.t:(f==='malam'?'dark':'light');if(!o&&(f==='petang'||f==='fajar'))d.dataset[f]='';if(f==='malam')d.dataset.malamAsli=''})();
 </script>
 <!-- pratinjau tautan (WhatsApp, Facebook, Telegram, X) -->
 <meta property="og:type" content="website">
@@ -415,7 +415,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .asap i{--xx:calc(var(--x) * var(--ax,1))}
 /* ===== langit malam: bintang berkelip di laut (saat cerah) ===== */
 .langit-malam{position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:0;transition:opacity 1.5s}
-:root[data-theme=dark] .langit-malam{opacity:1}
+/* bintang hanya saat malam sungguhan (jam WIT) dan tampilan gelap — tidak muncul bila gelap hanya karena tombol di siang/fajar/petang */
+:root[data-theme=dark][data-malam-asli] .langit-malam{opacity:1}
 .bintang i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 4px 1px rgba(255,255,255,.55);opacity:.2;animation:kelip var(--t,3s) ease-in-out var(--d,0s) infinite}
 @keyframes kelip{50%{opacity:.95}}
 .bintang{transition:opacity 1.5s}
@@ -1061,6 +1062,7 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
       root.dataset.theme = o ? o.t : (f === 'malam' ? 'dark' : 'light');
       if (!o && f === 'petang') root.dataset.petang = ''; else delete root.dataset.petang;
       if (!o && f === 'fajar') root.dataset.fajar = ''; else delete root.dataset.fajar;
+      if (f === 'malam') root.dataset.malamAsli = ''; else delete root.dataset.malamAsli;   // malam sungguhan menurut jam (bukan sekadar tombol gelap)
       const g = root.dataset.theme === 'dark';
       if (btn) { btn.setAttribute('aria-label', g ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'); btn.setAttribute('aria-pressed', String(g)); }
       if (meta) meta.content = g ? '#0b2238' : ('petang' in root.dataset ? '#d9714f' : 'fajar' in root.dataset ? '#f2a27a' : '#0b4fb3');
