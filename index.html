@@ -142,7 +142,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <style>
 .stage{position:relative;display:grid;grid-template-columns:minmax(170px,250px) minmax(0,1fr) minmax(170px,250px);align-items:start;gap:12px;padding:0 max(2vw,12px)}
-.side{display:flex;flex-direction:column;gap:18px;align-items:stretch;position:sticky;top:max(96px,calc(50vh - 60px))}
+.side{display:flex;flex-direction:column;gap:18px;align-items:stretch;position:sticky;top:max(96px,calc(50vh - 60px));z-index:13}
 .side:last-child{top:max(24px,calc(50vh - 360px))}
 /* peta dibuat lebih besar dari layar (digulir), panel kiri-kanan & menu bawah tetap terlihat */
 .lead{text-align:center;position:relative;z-index:5;margin:0}
@@ -154,6 +154,31 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sum div{display:flex;flex-direction:column;align-items:center}
 .sum b{font:700 22px/1.1 Poppins,sans-serif}
 .sum small{font-size:13px;color:var(--soft);text-align:center}
+.sum{flex-wrap:wrap}
+.cuaca-info{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:6px;margin:2px 0 0;padding-top:8px;border-top:1px solid var(--line);font:500 13px/1.3 "DM Sans",sans-serif;color:var(--soft)}
+.cuaca-info span:first-child{font-size:16px}
+/* ===== lapisan cuaca (hujan, petir, awan, kabut) — di atas peta, di bawah header/menu/kartu ===== */
+.cuaca{position:fixed;inset:0;pointer-events:none;z-index:12;overflow:hidden}
+.cuaca>*{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.5s}
+.c-redup{background:linear-gradient(180deg,rgba(38,56,80,.34),rgba(38,56,80,.2))}
+:root[data-theme=dark] .c-redup{background:linear-gradient(180deg,rgba(0,6,16,.38),rgba(0,6,16,.22))}
+.c-awan i{position:absolute;left:-70vmax;width:70vmax;height:34vmax;border-radius:50%;background:radial-gradient(ellipse at center,rgba(64,78,98,.42),rgba(64,78,98,0) 68%);animation:awanGeser linear infinite}
+:root[data-theme=dark] .c-awan i{background:radial-gradient(ellipse at center,rgba(0,0,0,.45),rgba(0,0,0,0) 68%)}
+.c-awan i:nth-child(1){top:-6%;animation-duration:110s;animation-delay:-10s}
+.c-awan i:nth-child(2){top:22%;animation-duration:140s;animation-delay:-70s;transform:scale(1.3)}
+.c-awan i:nth-child(3){top:48%;animation-duration:120s;animation-delay:-35s}
+.c-awan i:nth-child(4){top:70%;animation-duration:160s;animation-delay:-110s;transform:scale(1.2)}
+.c-awan i:nth-child(5){top:8%;animation-duration:180s;animation-delay:-140s;transform:scale(.9)}
+@keyframes awanGeser{to{left:110vw}}
+.c-kabut{background:linear-gradient(180deg,rgba(236,242,247,.55),rgba(236,242,247,.3))}
+:root[data-theme=dark] .c-kabut{background:linear-gradient(180deg,rgba(140,158,178,.32),rgba(140,158,178,.18))}
+.c-kabut i{position:absolute;left:-60%;width:160%;height:45%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,255,255,.5),rgba(255,255,255,0) 70%);animation:kabutGeser 60s ease-in-out infinite alternate}
+:root[data-theme=dark] .c-kabut i{background:radial-gradient(ellipse at center,rgba(170,185,205,.3),rgba(170,185,205,0) 70%)}
+.c-kabut i:nth-child(1){top:20%}.c-kabut i:nth-child(2){top:60%;animation-duration:80s;animation-direction:alternate-reverse}
+@keyframes kabutGeser{to{transform:translateX(30%)}}
+.c-kilat{background:radial-gradient(ellipse at 60% 20%,rgba(255,255,255,.95),rgba(220,232,255,.6) 45%,rgba(200,215,255,.25));transition:none}
+:root[data-cuaca-gelap] body::before{opacity:0;transition:opacity 1.5s}
+@media (prefers-reduced-motion:reduce){.c-awan i,.c-kabut i{animation:none}.c-awan i{left:10vw}}
 .mapwrap{position:relative;height:clamp(620px,calc(130vh - 110px),1600px);aspect-ratio:118/174;margin:0 auto;max-width:100%}
 .peta{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .ombak .o2{fill:none;stroke:var(--shallow);stroke-width:9;opacity:.35;stroke-linejoin:round}
@@ -412,7 +437,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   .mapwrap{grid-column:1/-1;grid-row:1;height:auto;width:min(100%,640px)}
   .stage{overflow:hidden;padding-bottom:28px}
   .stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,var(--sea));pointer-events:none;z-index:4}
-  .sum{position:relative;z-index:6}
+  .sum{position:relative;z-index:13}
   body .dock{position:static}
   .side{display:contents}
   .lead .ph{width:130px}
@@ -421,7 +446,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media(max-width:600px){
   .pin span{font-size:13px;padding:2px 8px}
   .pin span:first-child{display:none}.pin .sh{display:block}
-  .insets{grid-column:1/-1;grid-row:2;flex-direction:row;max-width:520px;width:100%;gap:12px;position:relative;z-index:6}
+  .insets{grid-column:1/-1;grid-row:2;flex-direction:row;max-width:520px;width:100%;gap:12px;position:relative;z-index:13}
   .insets .inset{flex:1 1 0}
   .insets .inset .ipeta{width:min(100%,calc(84px * var(--r)))}
   .tag{display:none}
@@ -430,9 +455,10 @@ button{font:inherit;color:inherit;cursor:pointer}
   .lead .nm{font-size:13px}.lead .rl{font-size:14px}
 }
 </style>
+<div class="cuaca" id="cuaca" aria-hidden="true"><div class="c-redup"></div><div class="c-awan"><i></i><i></i><i></i><i></i><i></i></div><div class="c-kabut"><i></i><i></i></div><canvas class="c-hujan" id="cHujan"></canvas><div class="c-kilat" id="cKilat"></div></div>
 <main class="stage">
   <div class="side">
-    <div class="sum" aria-label="Ringkasan KKMP"><div><b id="sKec">8</b><small>Kecamatan</small></div><div><b id="sKel">0</b><small>Kelurahan</small></div><div><b id="sOp">–</b><small>Gerai aktif</small></div></div>
+    <div class="sum" aria-label="Ringkasan KKMP"><div><b id="sKec">8</b><small>Kecamatan</small></div><div><b id="sKel">0</b><small>Kelurahan</small></div><div><b id="sOp">–</b><small>Gerai aktif</small></div><p class="cuaca-info" id="cuacaInfo" hidden title="Cuaca terkini di Kota Ternate (Open-Meteo)"><span id="cuacaIkon" aria-hidden="true"></span><span id="cuacaTeks"></span></p></div>
   </div>
 
   <div class="mapwrap" id="mapwrap">
@@ -994,6 +1020,105 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
     setInterval(terapkan, 30000);                                   // cek pergantian waktu tiap 30 detik
     document.addEventListener('visibilitychange', () => { if (!document.hidden) terapkan(); });
     terapkan();
+  })();
+  // ===== Cuaca terkini Kota Ternate (Open-Meteo, gratis, tanpa kunci API) → efek hujan/petir/awan/kabut =====
+  // Diperbarui tiap 15 menit. Pratinjau manual: tambahkan ?cuaca=gerimis|hujan|lebat|petir|mendung|berawan|kabut|cerah di alamat.
+  (() => {
+    const lapis = $('cuaca'); if (!lapis) return;
+    const L = { redup: lapis.querySelector('.c-redup'), awan: lapis.querySelector('.c-awan'), kabut: lapis.querySelector('.c-kabut'), kilat: $('cKilat') };
+    const kanvas = $('cHujan'), ctx = kanvas.getContext('2d'), root = document.documentElement;
+    const diam = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const URL_CUACA = 'https://api.open-meteo.com/v1/forecast?latitude=0.79&longitude=127.37&current=weather_code,precipitation,temperature_2m,cloud_cover,wind_speed_10m,wind_direction_10m,is_day&timezone=Asia%2FJayapura';
+    // kode cuaca WMO → [label, ikon siang, ikon malam, kepadatan hujan 0–1, awan 0–1, redup 0–1, kabut, petir]
+    const KODE = {
+      0: ['Cerah', '☀️', '🌙', 0, 0, 0], 1: ['Cerah berawan', '🌤️', '🌙', 0, .25, 0], 2: ['Berawan', '⛅', '☁️', 0, .55, .1], 3: ['Mendung', '☁️', '☁️', 0, 1, .45],
+      45: ['Berkabut', '🌫️', '🌫️', 0, .4, .25, 1], 48: ['Berkabut', '🌫️', '🌫️', 0, .4, .25, 1],
+      51: ['Gerimis', '🌦️', '🌧️', .3, .8, .45], 53: ['Gerimis', '🌦️', '🌧️', .38, .8, .5], 55: ['Gerimis lebat', '🌧️', '🌧️', .48, .9, .55],
+      56: ['Gerimis', '🌧️', '🌧️', .35, .8, .5], 57: ['Gerimis', '🌧️', '🌧️', .45, .9, .55],
+      61: ['Hujan ringan', '🌦️', '🌧️', .5, .9, .6], 63: ['Hujan sedang', '🌧️', '🌧️', .75, 1, .75], 65: ['Hujan lebat', '🌧️', '🌧️', 1, 1, .9],
+      66: ['Hujan', '🌧️', '🌧️', .7, 1, .75], 67: ['Hujan lebat', '🌧️', '🌧️', 1, 1, .9],
+      80: ['Hujan lokal ringan', '🌦️', '🌧️', .5, .85, .6], 81: ['Hujan lokal', '🌧️', '🌧️', .75, 1, .75], 82: ['Hujan lokal lebat', '🌧️', '🌧️', 1, 1, .9],
+      95: ['Badai petir', '⛈️', '⛈️', .95, 1, 1, 0, 1], 96: ['Badai petir', '⛈️', '⛈️', 1, 1, 1, 0, 1], 99: ['Badai petir', '⛈️', '⛈️', 1, 1, 1, 0, 1]
+    };
+    const PRATINJAU = { cerah: 0, berawan: 2, mendung: 3, kabut: 45, gerimis: 53, hujan: 63, lebat: 65, petir: 95 };
+    let hujan = 0, angin = 0.25, tetes = [], cipratan = [], jalan = false, tKilat = 0, petir = false;
+    function ukur() {
+      const r = Math.min(devicePixelRatio || 1, 1.5);
+      kanvas.width = innerWidth * r; kanvas.height = innerHeight * r; ctx.setTransform(r, 0, 0, r, 0, 0);
+      isiTetes();
+    }
+    function tetesBaru(acak) {
+      const w = innerWidth, h = innerHeight, v = 650 + Math.random() * 450;
+      return { x: Math.random() * (w + 200) - 100, y: acak ? Math.random() * h : -30 - Math.random() * 80, p: 12 + Math.random() * 16, v, a: .35 + Math.random() * .45, batas: h * (.35 + Math.random() * .65) };
+    }
+    function isiTetes() {
+      const n = Math.round(hujan * innerWidth * innerHeight / 2600);
+      while (tetes.length < n) tetes.push(tetesBaru(true));
+      tetes.length = n;
+    }
+    function gambar(dt) {
+      const w = innerWidth, h = innerHeight, gelap = root.dataset.theme === 'dark';
+      ctx.clearRect(0, 0, w, h);
+      ctx.lineCap = 'round'; ctx.lineWidth = 1.1;
+      const warna = gelap ? '170,195,225' : '232,243,255';
+      for (const t of tetes) {
+        t.y += t.v * dt; t.x += t.v * angin * dt;
+        if (t.y > t.batas) { if (Math.random() < .35) cipratan.push({ x: t.x, y: t.batas, r: 0, a: .5 }); Object.assign(t, tetesBaru(false)); continue; }
+        ctx.strokeStyle = `rgba(${warna},${t.a})`;
+        ctx.beginPath(); ctx.moveTo(t.x, t.y); ctx.lineTo(t.x - t.p * angin, t.y - t.p); ctx.stroke();
+      }
+      ctx.lineWidth = .9;
+      cipratan = cipratan.filter(c => (c.r += 22 * dt, c.a -= 1.6 * dt) > 0);
+      for (const c of cipratan) { ctx.strokeStyle = `rgba(${warna},${c.a})`; ctx.beginPath(); ctx.ellipse(c.x, c.y, c.r, c.r * .4, 0, 0, Math.PI * 2); ctx.stroke(); }
+      // kilat sesekali saat badai petir
+      if (petir) {
+        tKilat -= dt;
+        if (tKilat <= 0) { kilat(); tKilat = 6 + Math.random() * 10; }
+      }
+    }
+    function kilat() {
+      const k = L.kilat;
+      k.animate([{ opacity: 0 }, { opacity: .55, offset: .08 }, { opacity: .05, offset: .22 }, { opacity: .4, offset: .32 }, { opacity: 0 }], { duration: 700, easing: 'ease-out' });
+    }
+    let t0 = 0;
+    function loop(now) {
+      if (!jalan) return;
+      const dt = Math.min(.05, (now - (t0 || now)) / 1000); t0 = now;
+      if (!document.hidden) gambar(dt);
+      requestAnimationFrame(loop);
+    }
+    function mulai() { if (jalan || diam) return; jalan = true; t0 = 0; requestAnimationFrame(loop); }
+    function terapkan(kode, suhu, anginKmh, arahAngin, malam) {
+      const k = KODE[kode] || KODE[kode > 90 ? 95 : kode > 60 ? 63 : kode > 50 ? 53 : 2];
+      hujan = k[3]; petir = !!k[7];
+      angin = Math.max(.08, Math.min(.45, (anginKmh || 8) / 45)) * ((arahAngin || 270) > 180 ? 1 : -1);   // angin dari barat → hujan miring ke kanan
+      L.redup.style.opacity = k[5]; L.awan.style.opacity = k[4]; L.kabut.style.opacity = k[6] ? 1 : 0;
+      kanvas.style.opacity = hujan ? 1 : 0;
+      if (k[5] >= .45) root.dataset.cuacaGelap = ''; else delete root.dataset.cuacaGelap;
+      root.dataset.cuaca = hujan ? (petir ? 'petir' : 'hujan') : k[6] ? 'kabut' : k[4] >= 1 ? 'mendung' : 'cerah';
+      ukur();
+      if (hujan) mulai(); else { jalan = false; ctx.clearRect(0, 0, innerWidth, innerHeight); }
+      if (diam && hujan) { for (let i = 0; i < 1; i++) gambar(0); }           // gerak dikurangi: tampilkan hujan diam
+      const info = $('cuacaInfo');
+      if (info) { $('cuacaIkon').textContent = malam ? k[2] : k[1]; $('cuacaTeks').textContent = k[0] + (isFinite(suhu) ? ' · ' + Math.round(suhu) + '°C' : '') + ' · Ternate'; info.hidden = false; }
+    }
+    async function muat() {
+      const paksa = (new URLSearchParams(location.search).get('cuaca') || '').toLowerCase();
+      if (paksa in PRATINJAU) { terapkan(PRATINJAU[paksa], 27, 14, 250, root.dataset.theme === 'dark'); return; }
+      let d = null;
+      try { const c = JSON.parse(localStorage.getItem('kkmp_cuaca') || 'null'); if (c && Date.now() - c.w < 10 * 60e3) d = c.d; } catch (e) {}
+      if (!d) {
+        try {
+          const r = await fetch(URL_CUACA, { cache: 'no-store' }); if (!r.ok) throw 0;
+          d = (await r.json()).current; try { localStorage.setItem('kkmp_cuaca', JSON.stringify({ w: Date.now(), d })); } catch (e) {}
+        } catch (e) { return; }                                                   // cuaca tidak bisa diambil → peta tampil normal
+      }
+      let kode = d.weather_code; if ((d.precipitation || 0) > 0.1 && kode < 50) kode = 61;
+      terapkan(kode, d.temperature_2m, d.wind_speed_10m, d.wind_direction_10m, !d.is_day);
+    }
+    window.__cuaca = (kode) => terapkan(kode, 27, 14, 250, root.dataset.theme === 'dark');   // untuk pengujian
+    addEventListener('resize', () => { if (hujan) ukur(); });
+    muat(); setInterval(muat, 15 * 60e3);
   })();
   pasangInteraksi($('kedaton'));
   pasangInteraksi($('oranje'));
