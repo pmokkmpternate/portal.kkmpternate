@@ -381,6 +381,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .peta .sel{display:none}
 .inset .sel .c{fill:rgba(0,0,0,0)}
 .lampu circle{fill:var(--lamp)}
+/* peta kecil (Batang Dua & Moti): meredup di malam hari, lampu permukiman menyala (petang: mulai menyala redup) */
+.ipeta img{transition:filter .6s}
+:root[data-theme=dark] .ipeta img{filter:brightness(.55) saturate(.85)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ipeta img{filter:brightness(.55) saturate(.85)}}
+.ilampu{position:absolute;inset:0;pointer-events:none;z-index:2}
+.ilampu i{position:absolute;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#ffe08a;box-shadow:0 0 5px 2px rgba(255,200,80,.75);opacity:0;transition:opacity .8s}
+:root[data-theme=dark] .ilampu i{opacity:1;animation:iKedip 3.2s ease-in-out var(--d,0s) infinite}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ilampu i{opacity:1;animation:iKedip 3.2s ease-in-out var(--d,0s) infinite}}
+:root[data-petang] .ilampu i{opacity:.5}
+@keyframes iKedip{50%{opacity:.7}}
+@media (prefers-reduced-motion:reduce){.ilampu i{animation:none!important}}
 /* ===== mode petang (otomatis 17.00–18.30 WIT): langit & laut jingga keemasan, pulau hangat, lampu kota mulai menyala ===== */
 :root[data-petang]{--sea:#f2b48c;--shallow:#fbd6b2;--nb:#eba27e;--coast:rgba(255,246,232,.9);--lamp:rgba(255,214,110,.55)}
 :root[data-petang] body{background:linear-gradient(180deg,#ffb877 0%,#f7a486 38%,#e6929a 70%,#b98aa9 100%) fixed}
@@ -510,8 +521,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 
   <div class="side">
     <div class="insets">
-      <div class="inset bd" data-k="batang-dua"><span class="ipeta" style="--r:1.354"><img src="assets/pulau-batang-dua.webp" alt="Peta Pulau Batang Dua: Mayau dan Tifure" width="700" height="517"><span class="tlayer" data-peta="batang-dua"></span></span><span class="inset-cap">Pulau Batang Dua<small>Mayau · Tifure, di Laut Maluku</small></span></div>
-      <div class="inset mt" data-k="moti"><span class="ipeta" style="--r:1.259"><img src="assets/pulau-moti.webp" alt="Peta Pulau Moti" width="700" height="556"><span class="tlayer" data-peta="moti"></span></span><span class="inset-cap">Moti<small>Selatan Tidore</small></span></div>
+      <div class="inset bd" data-k="batang-dua"><span class="ipeta" style="--r:1.354"><img src="assets/pulau-batang-dua.webp" alt="Peta Pulau Batang Dua: Mayau dan Tifure" width="700" height="517"><span class="ilampu" aria-hidden="true"><i style="left:69.86%;top:8.7%;--d:0.7s"></i><i style="left:84.29%;top:23.4%;--d:1.6s"></i><i style="left:36.43%;top:42.55%;--d:1.1s"></i><i style="left:36.86%;top:49.9%;--d:1.8s"></i><i style="left:37.86%;top:45.84%;--d:1.9s"></i><i style="left:46.14%;top:50.68%;--d:0.2s"></i><i style="left:24.86%;top:51.45%;--d:0.0s"></i><i style="left:48.43%;top:53.19%;--d:2.5s"></i><i style="left:26.86%;top:55.9%;--d:0.8s"></i><i style="left:55.43%;top:61.51%;--d:0.7s"></i></span><span class="tlayer" data-peta="batang-dua"></span></span><span class="inset-cap">Pulau Batang Dua<small>Mayau · Tifure, di Laut Maluku</small></span></div>
+      <div class="inset mt" data-k="moti"><span class="ipeta" style="--r:1.259"><img src="assets/pulau-moti.webp" alt="Peta Pulau Moti" width="700" height="556"><span class="ilampu" aria-hidden="true"><i style="left:63.0%;top:7.01%;--d:3.0s"></i><i style="left:63.14%;top:9.71%;--d:1.4s"></i><i style="left:17.71%;top:17.63%;--d:2.5s"></i><i style="left:13.29%;top:28.06%;--d:1.4s"></i><i style="left:9.86%;top:36.33%;--d:1.9s"></i><i style="left:11.14%;top:30.22%;--d:0.5s"></i><i style="left:9.86%;top:33.63%;--d:1.9s"></i><i style="left:11.86%;top:34.17%;--d:2.6s"></i><i style="left:84.43%;top:36.15%;--d:1.6s"></i><i style="left:83.86%;top:40.11%;--d:2.2s"></i><i style="left:9.0%;top:39.03%;--d:2.0s"></i><i style="left:85.71%;top:38.31%;--d:0.2s"></i><i style="left:7.57%;top:42.63%;--d:2.3s"></i><i style="left:5.57%;top:48.56%;--d:1.8s"></i><i style="left:90.29%;top:49.64%;--d:0.9s"></i><i style="left:4.14%;top:53.42%;--d:0.1s"></i><i style="left:14.71%;top:72.3%;--d:2.6s"></i><i style="left:10.14%;top:65.47%;--d:1.4s"></i><i style="left:10.43%;top:70.14%;--d:2.2s"></i><i style="left:8.57%;top:68.88%;--d:2.6s"></i><i style="left:84.43%;top:75.0%;--d:2.1s"></i><i style="left:84.29%;top:70.86%;--d:2.8s"></i><i style="left:86.71%;top:75.18%;--d:1.2s"></i><i style="left:83.29%;top:78.24%;--d:2.4s"></i><i style="left:19.86%;top:78.78%;--d:1.3s"></i><i style="left:21.57%;top:80.94%;--d:2.8s"></i><i style="left:20.43%;top:83.81%;--d:2.6s"></i><i style="left:74.14%;top:84.89%;--d:0.3s"></i><i style="left:74.71%;top:88.67%;--d:0.4s"></i><i style="left:28.71%;top:94.06%;--d:0.7s"></i><i style="left:25.43%;top:89.75%;--d:2.9s"></i><i style="left:29.43%;top:89.39%;--d:1.3s"></i><i style="left:31.29%;top:93.17%;--d:1.9s"></i><i style="left:58.43%;top:91.19%;--d:0.9s"></i><i style="left:36.14%;top:93.71%;--d:1.5s"></i><i style="left:61.14%;top:94.42%;--d:1.2s"></i></span><span class="tlayer" data-peta="moti"></span></span><span class="inset-cap">Moti<small>Selatan Tidore</small></span></div>
     </div>
   </div>
 </main>
