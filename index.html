@@ -122,17 +122,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 </header>
 
 <style>
-.drawer{position:fixed;inset:0 0 0 auto;z-index:60;width:min(340px,88vw);background:var(--card);padding:28px 24px;box-shadow:-10px 0 40px rgba(0,0,0,.2);transform:translateX(105%);transition:transform .35s ease;display:flex;flex-direction:column;gap:4px}
-.drawer.open{transform:none}
-.drawer h2{font:600 18px Poppins,sans-serif;margin:0 0 12px}
-.drawer a{display:flex;align-items:center;min-height:46px;padding:0 12px;border-radius:10px;text-decoration:none}
-.drawer a:hover{background:var(--line)}
-.drawer a svg{width:18px;height:18px;flex:none}.drawer a{gap:10px;font-weight:600}
-.drawer .x{align-self:flex-end;border:0;background:none;font-size:28px;width:44px;height:44px}
+.drawer{position:fixed;top:76px;right:14px;z-index:60;min-width:230px;max-width:calc(100vw - 28px);background:var(--card);color:var(--ink);padding:8px;border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:2px;
+  opacity:0;visibility:hidden;transform:translateY(-6px) scale(.97);transform-origin:top right;transition:opacity .18s ease,transform .18s ease,visibility 0s .18s}
+.drawer.open{opacity:1;visibility:visible;transform:none;transition:opacity .18s ease,transform .18s ease}
+.drawer h2{font:600 12px Poppins,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);margin:6px 12px 4px}
+.drawer a,.drawer button.item{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:10px;text-decoration:none;color:inherit;font:600 15px "DM Sans",sans-serif;border:0;background:none;cursor:pointer;text-align:left;width:100%}
+.drawer a:hover,.drawer button.item:hover{background:var(--line)}
+.drawer svg{width:18px;height:18px;flex:none}
+.drawer button.item.aktif{color:#1a73e8}
+.drawer button.item[disabled]{opacity:.6;cursor:progress}
 </style>
 <aside class="drawer" id="drawer" aria-label="Menu">
-  <button class="x" id="drawerX" aria-label="Tutup menu">&times;</button>
   <h2>Menu portal</h2>
+  <button type="button" class="item" id="zSaya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg><span>Tampilkan lokasi saya</span></button>
   <a href="https://kkmpternate.vercel.app/form"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Login</a>
 </aside>
 
@@ -451,7 +453,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .zoom-tombol button:focus-visible{outline:3px solid #ffd43b;outline-offset:2px}
 .zoom-saran{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:16;margin:0;padding:8px 14px;border-radius:999px;background:rgba(11,37,69,.86);color:#fff;font:500 13px "DM Sans",sans-serif;pointer-events:none;white-space:nowrap}
 /* ===== lokasi pengunjung (titik biru) ===== */
-.saya{position:absolute;z-index:11;width:calc(16px / var(--z,1));height:calc(16px / var(--z,1));transform:translate(-50%,-50%);border-radius:50%;background:#1a73e8;border:calc(3px / var(--z,1)) solid #fff;box-shadow:0 0 0 calc(8px / var(--z,1)) rgba(26,115,232,.25);pointer-events:none}
+.saya{position:absolute;z-index:11;width:calc(9px / var(--z,1));height:calc(9px / var(--z,1));transform:translate(-50%,-50%);border-radius:50%;background:#1a73e8;border:calc(2px / var(--z,1)) solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3);pointer-events:none}
+.saya::after{content:"";position:absolute;inset:-4px;border-radius:50%;background:rgba(26,115,232,.28);animation:sayaDenyut 2.4s ease-out infinite;z-index:-1}
+@keyframes sayaDenyut{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.saya::after{animation:none}}
 .zoom-tombol button.aktif{color:#1a73e8}
 .zoom-tombol button[disabled]{opacity:.6;cursor:progress}
 .saya-pesan{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:16;margin:0;padding:8px 14px;border-radius:12px;background:rgba(11,37,69,.9);color:#fff;font:500 13px/1.4 "DM Sans",sans-serif;max-width:min(92%,360px);text-align:center;pointer-events:none}
@@ -952,9 +957,14 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
   const drawer = $('drawer'), burger = $('burger');
-  const setDrawer = o => { drawer.classList.toggle('open', o); burger.setAttribute('aria-expanded', o); };
-  burger.onclick = () => setDrawer(!drawer.classList.contains('open'));
-  $('drawerX').onclick = () => setDrawer(false);
+  // menu kecil melayang tepat di bawah tombol ☰ (bukan panel setinggi layar)
+  const setDrawer = o => {
+    if (o) { const r = burger.getBoundingClientRect(); drawer.style.top = Math.round(r.bottom + 8) + 'px'; drawer.style.right = Math.max(10, Math.round(innerWidth - r.right)) + 'px'; }
+    drawer.classList.toggle('open', o); burger.setAttribute('aria-expanded', o);
+  };
+  burger.onclick = e => { e.stopPropagation(); setDrawer(!drawer.classList.contains('open')); };
+  document.addEventListener('click', e => { if (drawer.classList.contains('open') && !drawer.contains(e.target)) setDrawer(false); });
+  window.KKMP_TUTUP_MENU = () => setDrawer(false);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') setDrawer(false); });
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { try { peta.pauseAnimations(); } catch (e) {} }
@@ -1886,16 +1896,19 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
       g.textContent = 'Buka di Google Maps'; g.title = '';
     }
   }
-  // ===== Lokasi pengunjung: titik biru di peta (tombol 📍; otomatis bila izin lokasi sudah pernah diberikan) =====
+  // ===== Lokasi pengunjung: titik biru kecil di peta — dinyalakan dari menu ☰ ("Tampilkan lokasi saya"), tanpa memperbesar peta;
+  //        muncul otomatis bila izin lokasi sudah pernah diberikan (kecuali pengunjung menyembunyikannya)
   (() => {
-    const btn = $('zSaya') || document.createElement('button');   // tombol dihapus dari peta; titik biru tetap muncul otomatis bila izin lokasi sudah ada
-    let pantau = null, pesanT = 0;
+    const btn = $('zSaya'), lbl = btn && btn.querySelector('span');
+    let pantau = null, pesanT = 0, nyala = false;
+    const simpan = v => { try { localStorage.setItem('kkmp_lokasi', v); } catch (e) {} }, baca = () => { try { return localStorage.getItem('kkmp_lokasi'); } catch (e) { return null; } };
     function pesan(t) {
       let p = document.querySelector('.saya-pesan');
       if (!p) { p = document.createElement('p'); p.className = 'saya-pesan'; $('mapwrap').appendChild(p); }
-      p.textContent = t; p.hidden = false; clearTimeout(pesanT); pesanT = setTimeout(() => { p.hidden = true; }, 4200);
+      p.textContent = t; p.hidden = false; clearTimeout(pesanT); pesanT = setTimeout(() => { p.hidden = true; }, 3800);
     }
-    function letakkan(lat, lng, fokus) {
+    const tombol = () => { if (!btn) return; btn.classList.toggle('aktif', nyala); lbl.textContent = nyala ? 'Sembunyikan lokasi saya' : 'Tampilkan lokasi saya'; };
+    function letakkan(lat, lng) {
       const L = document.querySelector('.tlayer[data-peta="ternate-hiri"]'), vb = VBM['ternate-hiri'];
       const kal = (ADM && ADM.kalibrasi && ADM.kalibrasi['ternate-hiri']) || KAL_AWAL['ternate-hiri'];
       if (!L || !kal) return false;
@@ -1904,28 +1917,35 @@ dialog::backdrop{background:rgba(3,30,60,.55);backdrop-filter:blur(3px)}
       if (x < vb[0] || x > vb[0] + vb[2] || y < vb[1] || y > vb[1] + vb[3]) { if (d) d.remove(); return false; }
       if (!d) { d = document.createElement('span'); d.className = 'saya'; d.title = 'Lokasi Anda'; L.appendChild(d); }
       d.style.left = ((x - vb[0]) / vb[2] * 100) + '%'; d.style.top = ((y - vb[1]) / vb[3] * 100) + '%';
-      if (fokus && ZOOM) ZOOM.fokusKe(d, 2);
       return true;
     }
-    function mulai(fokus) {
-      if (!navigator.geolocation) { pesan('Perangkat atau browser ini tidak mendukung lokasi.'); return; }
-      btn.disabled = true; let pertama = true;
+    function matikan() {
+      if (pantau !== null) navigator.geolocation.clearWatch(pantau); pantau = null; nyala = false;
+      const d = document.querySelector('.saya'); if (d) d.remove(); window.KKMP_SAYA = null; tautanMaps(); tombol();
+    }
+    function mulai(dariMenu) {
+      if (!navigator.geolocation) { if (dariMenu) pesan('Perangkat atau browser ini tidak mendukung lokasi.'); return; }
+      if (btn) btn.disabled = true; let pertama = true;
       if (pantau !== null) navigator.geolocation.clearWatch(pantau);
       pantau = navigator.geolocation.watchPosition(p => {
-        btn.disabled = false; btn.classList.add('aktif');
+        if (btn) btn.disabled = false; nyala = true; tombol();
         window.KKMP_SAYA = { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6) }; tautanMaps();
-        const ada = letakkan(p.coords.latitude, p.coords.longitude, fokus && pertama);
-        if (pertama && fokus && !ada) pesan('Lokasi Anda berada di luar Pulau Ternate & Hiri, jadi tidak ditampilkan di peta.');
+        const ada = letakkan(p.coords.latitude, p.coords.longitude);
+        if (pertama && dariMenu) pesan(ada ? 'Lokasi Anda ditandai dengan titik biru.' : 'Lokasi Anda di luar Pulau Ternate & Hiri, jadi tidak tampil di peta.');
         pertama = false;
       }, e => {
-        btn.disabled = false; btn.classList.remove('aktif');
-        if (window.KKMP_DEMO && fokus) { window.KKMP_SAYA = { lat: 0.7905, lng: 127.3862 }; tautanMaps(); letakkan(0.7905, 127.3862, true); pesan('Demo: lokasi contoh di pusat Kota Ternate.'); return; }
-        if (fokus) pesan(e.code === 1 ? 'Izin lokasi ditolak. Izinkan akses lokasi untuk situs ini di pengaturan browser.' : 'Lokasi Anda belum bisa ditentukan. Pastikan GPS/lokasi aktif.');
+        if (btn) btn.disabled = false;
+        if (window.KKMP_DEMO && dariMenu) { nyala = true; tombol(); window.KKMP_SAYA = { lat: 0.7905, lng: 127.3862 }; tautanMaps(); letakkan(0.7905, 127.3862); pesan('Demo: lokasi contoh di pusat Kota Ternate.'); return; }
+        matikan();
+        if (dariMenu) pesan(e.code === 1 ? 'Izin lokasi ditolak. Izinkan akses lokasi untuk situs ini di pengaturan browser.' : 'Lokasi Anda belum bisa ditentukan. Pastikan GPS/lokasi aktif.');
       }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
     }
-    btn.addEventListener('click', () => { const d = document.querySelector('.saya'); if (d && ZOOM) { ZOOM.fokusKe(d, 2); return; } mulai(true); });
-    // izin sudah pernah diberikan → tampilkan titik biru tanpa bertanya lagi
-    try { navigator.permissions && navigator.permissions.query({ name: 'geolocation' }).then(s => { if (s.state === 'granted') mulai(false); }).catch(() => {}); } catch (e) {}
+    if (btn) btn.addEventListener('click', () => {
+      window.KKMP_TUTUP_MENU && KKMP_TUTUP_MENU();
+      if (nyala) { matikan(); simpan('mati'); pesan('Titik lokasi Anda disembunyikan.'); } else { simpan('nyala'); mulai(true); }
+    });
+    // izin sudah pernah diberikan → titik biru muncul sendiri (kecuali pengunjung memilih menyembunyikannya)
+    try { navigator.permissions && navigator.permissions.query({ name: 'geolocation' }).then(s => { if (s.state === 'granted' && baca() !== 'mati') mulai(false); }).catch(() => {}); } catch (e) {}
   })();
   pasangInteraksi($('kedaton'));
   pasangInteraksi($('oranje'));
